@@ -1,13 +1,13 @@
 // NOTE: PlaystateApi is incomplete
 
+import { BaseApi } from "./BaseApi";
+import { RequestBuilder } from "../RequestBuilder";
+
 import type {
   PlaybackProgressInfo,
   PlaybackStartInfo,
   PlaybackStopInfo,
-} from "@jellyfin/sdk/lib/generated-client/models";
-
-import { BaseApi } from "./BaseApi";
-import { RequestBuilder } from "../RequestBuilder";
+} from "../models";
 
 export class PlaystateApi extends BaseApi {
   /**

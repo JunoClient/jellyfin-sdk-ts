@@ -6,7 +6,7 @@ import type {
   CultureDto,
   LocalizationOption,
   ParentalRating,
-} from "@jellyfin/sdk/lib/generated-client/models";
+} from "../models";
 
 export class LocalizationApi extends BaseApi {
   /**

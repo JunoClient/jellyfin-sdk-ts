@@ -1,10 +1,9 @@
 // NOTE: ImageApi is incomplete
 
-import type { ImageType } from "@jellyfin/sdk/lib/generated-client/models";
-import type { ImageRequestParameters } from "@jellyfin/sdk/lib/models/api/image-request-parameters";
-
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
+
+import type { ImageRequestParameters, ImageType } from "../models";
 
 export class ImageApi extends BaseApi {
   /**

@@ -5,7 +5,7 @@ import type {
   DefaultDirectoryBrowserInfoDto,
   FileSystemEntryInfo,
   ValidatePathDto,
-} from "@jellyfin/sdk/lib/generated-client/models";
+} from "../models";
 
 export class EnvironmentApi extends BaseApi {
   /**
@@ -25,12 +25,14 @@ export class EnvironmentApi extends BaseApi {
   /**
    * Gets the contents of a directory in the server's file system.
    *
-   * @param path                - The directory path.
-   * @param includeFiles        - Whether to include files in the results.
-   * @param includeDirectories  - Whether to include directories in the
-   *                              results.
-   * @returns {Promise<FileSystemEntryInfo[]>} A promise that resolves to the
-   *                                           directory contents.
+   * @param path
+   * - The directory path.
+   * @param includeFiles
+   * - Whether to include files in the results.
+   * @param includeDirectories
+   * - Whether to include directories in the results.
+   * @returns {Promise<FileSystemEntryInfo[]>}
+   * A promise that resolves to the directory contents.
    */
   public getDirectoryContents(
     path: string,
@@ -46,8 +48,8 @@ export class EnvironmentApi extends BaseApi {
   /**
    * Gets the available drives from the server's file system.
    *
-   * @returns {Promise<FileSystemEntryInfo[]>} A promise that resolves to the
-   *                                           available drives.
+   * @returns {Promise<FileSystemEntryInfo[]>}
+   * A promise that resolves to the available drives.
    */
   public getDrives() {
     return new RequestBuilder<FileSystemEntryInfo[]>(this.configuration)
