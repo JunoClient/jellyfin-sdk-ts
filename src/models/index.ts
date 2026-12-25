@@ -10,6 +10,7 @@ export type * from "./EnvironmentModels";
 export type * from "./ImageModels";
 export type * from "./ItemsModels";
 export type * from "./LibraryModels";
+export { RefreshStatus } from "./LibraryStructureModels";
 export type * from "./LibraryStructureModels";
 export type * from "./LocalizationModels";
 export type * from "./MediaInfoModels";
