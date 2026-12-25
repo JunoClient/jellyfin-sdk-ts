@@ -1,17 +1,17 @@
-import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
-const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
+const { name, version } = JSON.parse(readFileSync("package.json", "utf8"));
 const tag = `v${version}`;
 const mode = process.argv[2];
 
 function git(...args) {
-  return execFileSync('git', args, { encoding: 'utf8' }).trim();
+  return execFileSync("git", args, { encoding: "utf8" }).trim();
 }
 
 async function publishedVersion() {
-  const packagePath = encodeURIComponent(name).replace(/^%40/, '@');
+  const packagePath = encodeURIComponent(name).replace(/^%40/, "@");
   const url = `https://registry.npmjs.org/${packagePath}/${encodeURIComponent(version)}`;
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
 
@@ -20,57 +20,82 @@ async function publishedVersion() {
   }
 
   if (!response.ok) {
-    throw new Error(`npm registry lookup failed for ${name}@${version}: HTTP ${response.status}`);
+    throw new Error(
+      `npm registry lookup failed for ${name}@${version}: HTTP ${response.status}`,
+    );
   }
 
   return response.json();
 }
 
 try {
-  const tagExists = git('tag', '--list', tag) === tag;
+  const tagExists = git("tag", "--list", tag) === tag;
 
   switch (mode) {
-    case 'check': {
-      const base = JSON.parse(git('show', `${process.env.BASE_SHA}:package.json`));
+    case "check": {
+      const base = JSON.parse(
+        git("show", `${process.env.BASE_SHA}:package.json`),
+      );
 
       if (version === base.version) {
-        throw new Error('Bump the SDK version with npm version <patch|minor|major> --no-git-tag-version.');
+        throw new Error(
+          "Bump the SDK version with npm version <patch|minor|major> --no-git-tag-version.",
+        );
       }
 
-      if (tagExists || await publishedVersion()) {
-        throw new Error(`${name}@${version} already has a Git tag or an npm publication. Choose a new version.`);
+      if (tagExists || (await publishedVersion())) {
+        throw new Error(
+          `${name}@${version} already has a Git tag or an npm publication. Choose a new version.`,
+        );
       }
 
       break;
     }
 
-    case 'release':
-      if (tagExists && git('rev-parse', `${tag}^{commit}`) !== git('rev-parse', 'HEAD')) {
+    case "release":
+      if (
+        tagExists &&
+        git("rev-parse", `${tag}^{commit}`) !== git("rev-parse", "HEAD")
+      ) {
         throw new Error(`Tag ${tag} already points to another commit.`);
       }
 
       break;
 
-    case 'stage': {
+    case "stage": {
       const tarball = process.env.TARBALL;
       const published = await publishedVersion();
 
       if (published) {
-        const integrity = createHash('sha512').update(readFileSync(tarball)).digest('base64');
+        const integrity = createHash("sha512")
+          .update(readFileSync(tarball))
+          .digest("base64");
 
         if (published.dist?.integrity !== `sha512-${integrity}`) {
-          throw new Error(`${name}@${version} already exists on npm with a different tarball.`);
+          throw new Error(
+            `${name}@${version} already exists on npm with a different tarball.`,
+          );
         }
 
-        console.log(`${name}@${version} is already published with the same tarball.`);
+        console.log(
+          `${name}@${version} is already published with the same tarball.`,
+        );
         break;
       }
 
-      const distTag = version.split('+')[0].includes('-') ? 'next' : 'latest';
+      const distTag = version.split("+")[0].includes("-") ? "next" : "latest";
       execFileSync(
-        'npm',
-        ['stage', 'publish', `./${tarball}`, '--access', 'public', '--tag', distTag],
-        { stdio: 'inherit' },
+        "npm",
+        [
+          "stage",
+          "publish",
+          `./${tarball}`,
+          "--access",
+          "public",
+          "--tag",
+          distTag,
+        ],
+        { stdio: "inherit" },
       );
 
       break;
