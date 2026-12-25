@@ -1,13 +1,9 @@
 // NOTE: UserApi is unfinished
 
-import {
-  type UserDto,
-  type AuthenticationResult,
-  type UserPolicy,
-} from "@jellyfin/sdk/lib/generated-client/models";
-
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
+
+import type { AuthenticationResult, UserDto, UserPolicy } from "../models";
 
 type UsersRequestType = {
   isHidden?: boolean;

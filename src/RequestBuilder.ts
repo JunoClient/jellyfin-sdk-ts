@@ -1,5 +1,6 @@
-import type { ApiConfiguration } from "./models/Shared";
 import { JellyfinApiError } from "./JellyfinApiError";
+
+import type { ApiConfiguration } from "./models/Shared";
 
 const paramsFromObject = (object: object) => {
   const params = new URLSearchParams();

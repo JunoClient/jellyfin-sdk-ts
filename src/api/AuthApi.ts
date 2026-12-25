@@ -3,8 +3,7 @@
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
 
-import type { AuthenticationInfo } from "@jellyfin/sdk/lib/generated-client/models";
-
+import type { AuthenticationInfo } from "../models";
 import type { ItemsResponse } from "../models/Shared";
 
 export class AuthApi extends BaseApi {

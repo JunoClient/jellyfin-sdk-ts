@@ -2,13 +2,9 @@
 
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
-
-import type {
-  BrandingOptionsDto,
-  ImageFormat,
-} from "@jellyfin/sdk/lib/generated-client/models";
-
 import { fromByteArray } from "base64-js";
+
+import type { BrandingOptionsDto, ImageFormat } from "../models";
 
 export class BrandingApi extends BaseApi {
   /**

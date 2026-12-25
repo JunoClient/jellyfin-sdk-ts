@@ -5,7 +5,7 @@ import type {
   BackupManifestDto,
   BackupOptionsDto,
   BackupRestoreRequestDto,
-} from "@jellyfin/sdk/lib/generated-client/models";
+} from "../models";
 
 export class BackupApi extends BaseApi {
   /**
@@ -24,8 +24,8 @@ export class BackupApi extends BaseApi {
    * Creates a new backup.
    *
    * @param options  - The backup options.
-   * @returns {Promise<BackupManifestDto>}
-   * A promise that resolves to the created backup manifest.
+   * @returns {Promise<BackupManifestDto>} A promise that resolves to the
+   *                                       created backup manifest.
    */
   public createBackup(options: BackupOptionsDto) {
     return new RequestBuilder<BackupManifestDto>(this.configuration)
@@ -39,8 +39,8 @@ export class BackupApi extends BaseApi {
    * Gets the manifest from an existing backup archive.
    *
    * @param path  - The path to the backup archive.
-   * @returns {Promise<BackupManifestDto>}
-   * A promise that resolves to the backup manifest.
+   * @returns {Promise<BackupManifestDto>} A promise that resolves to the
+   *                                       backup manifest.
    */
   public getBackup(path: string) {
     return new RequestBuilder<BackupManifestDto>(this.configuration)
@@ -53,8 +53,8 @@ export class BackupApi extends BaseApi {
    * Starts restoring a backup by restarting the server and applying it.
    *
    * @param request  - The data used to start the restore process.
-   * @returns {Promise<void>}
-   * A promise that resolves when the backup restore is started.
+   * @returns {Promise<void>} A promise that resolves when the backup restore
+   *                          is started.
    */
   public startRestoreBackup(request: BackupRestoreRequestDto) {
     return new RequestBuilder<void>(this.configuration)

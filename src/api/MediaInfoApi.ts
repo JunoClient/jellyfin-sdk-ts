@@ -3,10 +3,7 @@
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
 
-import type {
-  PlaybackInfoDto,
-  PlaybackInfoResponse,
-} from "@jellyfin/sdk/lib/generated-client/models";
+import type { PlaybackInfoDto, PlaybackInfoResponse } from "../models";
 
 export class MediaInfoApi extends BaseApi {
   /**
@@ -16,10 +13,12 @@ export class MediaInfoApi extends BaseApi {
    * and metadata for an item. Use this for basic playback scenarios where
    * detailed device capability negotiation isn't required.
    *
-   * @param itemId - The ID of the item to play.
-   * @param userId - Optional. The ID of the user requesting playback.
-   * @returns {Promise<PlaybackInfoResponse>} Information regarding available
-   *   media streams and playback configuration.
+   * @param itemId
+   * - The ID of the item to play.
+   * @param userId
+   * - Optional. The ID of the user requesting playback.
+   * @returns {Promise<PlaybackInfoResponse>}
+   * Information regarding available media streams and playback configuration.
    */
   public getPlaybackInfo(itemId: string, userId?: string) {
     let parameters = userId === undefined ? {} : { userId };
@@ -37,10 +36,13 @@ export class MediaInfoApi extends BaseApi {
    * capabilities (supported codecs, bitrates, containers) in the request body,
    * the server can decide if the item requires transcoding.
    *
-   * @param itemId - The ID of the item to play.
-   * @param parameters - The device profile and playback constraints.
-   * @returns {Promise<PlaybackInfoResponse>} The negotiated playback sources,
-   *   including TranscodingUrl or DirectStreamUrl.
+   * @param itemId
+   * - The ID of the item to play.
+   * @param parameters
+   * - The device profile and playback constraints.
+   * @returns {Promise<PlaybackInfoResponse>}
+   * The negotiated playback sources,
+   * including TranscodingUrl or DirectStreamUrl.
    */
   public getPostedPlaybackInfo(itemId: string, parameters?: PlaybackInfoDto) {
     return new RequestBuilder<PlaybackInfoResponse>(this.configuration)

@@ -3,7 +3,7 @@
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
 
-import type { DeviceInfoDto } from "@jellyfin/sdk/lib/generated-client/models";
+import type { DeviceInfoDto } from "../models";
 import type { ItemsResponse } from "../models/Shared";
 
 export class DevicesApi extends BaseApi {
@@ -26,7 +26,7 @@ export class DevicesApi extends BaseApi {
   /**
    * Deletes the specified devices from the server.
    *
-   * @param ids Identifiers of the devices to delete.
+   * @param ids  Identifiers of the devices to delete.
    * @returns A request builder for the delete operation.
    */
   public deleteDevices(ids: string[]) {

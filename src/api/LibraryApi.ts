@@ -3,10 +3,8 @@
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
 
+import type { BaseItemDto, GetSimilarItemsParameters } from "../models";
 import type { ItemsResponse } from "../models/Shared";
-
-import type { LibraryApiGetSimilarItemsRequest } from "@jellyfin/sdk/lib/generated-client/api/library-api";
-import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client/models";
 
 export class LibraryApi extends BaseApi {
   /**
@@ -25,7 +23,7 @@ export class LibraryApi extends BaseApi {
    */
   public getSimilarItems(
     itemId: string,
-    parameters: LibraryApiGetSimilarItemsRequest,
+    parameters: GetSimilarItemsParameters,
   ) {
     return new RequestBuilder<ItemsResponse<BaseItemDto>>(this.configuration)
       .withEndpoint(`/Items/${itemId}/Similar`)

@@ -10,14 +10,14 @@ export abstract class BaseApi {
   /**
    * The configuration object containing server details and credentials.
    *
-   * @protected
+   * @access protected
    */
   protected configuration: ApiConfiguration;
 
   /**
    * Initializes a new instance of the API service.
    *
-   * @param configuration - The shared API configuration.
+   * @param configuration  - The shared API configuration.
    */
   constructor(configuration: ApiConfiguration) {
     this.configuration = configuration;

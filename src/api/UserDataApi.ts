@@ -3,7 +3,7 @@
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
 
-import type { UserItemDataDto } from "@jellyfin/sdk/lib/generated-client/models";
+import type { UserItemDataDto } from "../models";
 
 export class UserDataApi extends BaseApi {
   /**

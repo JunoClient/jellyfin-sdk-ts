@@ -3,7 +3,7 @@
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
 
-import type { VirtualFolderInfo } from "@jellyfin/sdk/lib/generated-client/models";
+import type { VirtualFolderInfo } from "../models";
 
 export class LibraryStructureApi extends BaseApi {
   /**

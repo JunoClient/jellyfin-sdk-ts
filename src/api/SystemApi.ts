@@ -1,15 +1,15 @@
 // NOTE: SystemApi is incomplete
 
-import { RequestBuilder } from "../RequestBuilder";
 import { BaseApi } from "./BaseApi";
+import { RequestBuilder } from "../RequestBuilder";
 
-import {
-  type SystemStorageDto,
-  type PublicSystemInfo,
-  type SystemInfo,
-  type LogFile,
-  type ServerConfiguration,
-} from "@jellyfin/sdk/lib/generated-client/models";
+import type {
+  LogFile,
+  PublicSystemInfo,
+  ServerConfiguration,
+  SystemInfo,
+  SystemStorageDto,
+} from "../models";
 
 export class SystemApi extends BaseApi {
   /**
