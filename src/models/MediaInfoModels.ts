@@ -29,6 +29,27 @@ export interface PlaybackInfoResponse {
   ErrorCode?: PlaybackErrorCode | null;
 }
 
+export interface LiveStreamResponse {
+  MediaSource?: MediaSourceInfo;
+}
+
+export interface OpenLiveStreamDto {
+  OpenToken?: string | null;
+  UserId?: string | null;
+  PlaySessionId?: string | null;
+  MaxStreamingBitrate?: number | null;
+  StartTimeTicks?: number | null;
+  AudioStreamIndex?: number | null;
+  SubtitleStreamIndex?: number | null;
+  MaxAudioChannels?: number | null;
+  ItemId?: string | null;
+  EnableDirectPlay?: boolean | null;
+  EnableDirectStream?: boolean | null;
+  AlwaysBurnInSubtitleWhenTranscoding?: boolean | null;
+  DeviceProfile?: DeviceProfile | null;
+  DirectPlayProtocols?: MediaProtocol[];
+}
+
 export interface MediaSourceInfo {
   Protocol?: MediaProtocol;
   Id?: string | null;

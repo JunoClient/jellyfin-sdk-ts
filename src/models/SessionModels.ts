@@ -77,6 +77,32 @@ export interface SessionUserInfo {
   UserName?: string | null;
 }
 
+export interface GeneralCommand {
+  Name?: GeneralCommandType;
+  ControllingUserId?: string;
+  Arguments?: Record<string, string>;
+}
+
+export interface MessageCommand {
+  Header?: string | null;
+  Text: string;
+  TimeoutMs?: number | null;
+}
+
+export type PlayCommand =
+  "PlayNow" | "PlayNext" | "PlayLast" | "PlayInstantMix" | "PlayShuffle";
+
+export type PlaystateCommand =
+  | "Stop"
+  | "Pause"
+  | "Unpause"
+  | "NextTrack"
+  | "PreviousTrack"
+  | "Seek"
+  | "Rewind"
+  | "FastForward"
+  | "PlayPause";
+
 export type HardwareAccelerationType =
   | "none"
   | "amf"
