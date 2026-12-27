@@ -24,6 +24,35 @@ export interface AuthenticationResult {
   ServerId?: string | null;
 }
 
+export type ForgotPasswordAction =
+  "ContactAdmin" | "PinCode" | "InNetworkRequired";
+
+export interface ForgotPasswordDto {
+  EnteredUsername: string;
+}
+
+export interface ForgotPasswordPinDto {
+  Pin: string;
+}
+
+export interface ForgotPasswordResult {
+  Action?: ForgotPasswordAction;
+  PinFile?: string | null;
+  PinExpirationDate?: string | null;
+}
+
+export interface PinRedeemResult {
+  Success?: boolean;
+  UsersReset?: string[];
+}
+
+export interface UpdateUserPassword {
+  CurrentPassword?: string | null;
+  CurrentPw?: string | null;
+  NewPw?: string | null;
+  ResetPassword?: boolean;
+}
+
 export interface UserPolicy {
   IsAdministrator?: boolean;
   IsHidden?: boolean;
