@@ -97,3 +97,23 @@ export interface ImageOption {
   Limit?: number;
   MinWidth?: number;
 }
+
+export interface AddVirtualFolderDto {
+  LibraryOptions?: LibraryOptions | null;
+}
+
+export interface MediaPathDto {
+  Name: string;
+  Path?: string | null;
+  PathInfo?: MediaPathInfo | null;
+}
+
+export interface UpdateLibraryOptionsDto {
+  Id?: string;
+  LibraryOptions?: LibraryOptions | null;
+}
+
+export interface UpdateMediaPathRequestDto {
+  Name: string;
+  PathInfo: MediaPathInfo;
+}
