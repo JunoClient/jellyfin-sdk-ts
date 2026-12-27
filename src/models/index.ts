@@ -6,7 +6,6 @@ export type * from "./AuthModels";
 export type * from "./BackupModels";
 export type * from "./BrandingModels";
 export type * from "./DevicesModels";
-export type * from "./DiscoveryModels";
 export type * from "./EnvironmentModels";
 export type * from "./ImageModels";
 export type * from "./ItemsModels";
