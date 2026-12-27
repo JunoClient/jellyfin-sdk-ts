@@ -32,3 +32,8 @@ export interface ImageRequestParameters {
   foregroundLayer?: string;
   imageIndex?: number;
 }
+
+export interface GetUserImageParameters {
+  tag?: string;
+  format?: ImageFormat;
+}

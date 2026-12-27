@@ -579,3 +579,16 @@ export interface GetLatestMediaParameters {
 export interface GetRootFolderParameters {
   userId?: string;
 }
+
+export interface AllThemeMediaResult {
+  ThemeVideosResult?: ThemeMediaResult | null;
+  ThemeSongsResult?: ThemeMediaResult | null;
+  SoundtrackSongsResult?: ThemeMediaResult | null;
+}
+
+export interface ThemeMediaResult {
+  Items?: BaseItemDto[];
+  TotalRecordCount?: number;
+  StartIndex?: number;
+  OwnerId?: string;
+}

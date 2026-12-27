@@ -4,7 +4,7 @@ export type ApiConfiguration = {
 };
 
 export type ItemsResponse<T> = {
-  Items: T[];
-  TotalRecordCount: number;
-  StartIndex: number;
+  Items?: T[];
+  TotalRecordCount?: number;
+  StartIndex?: number;
 };
