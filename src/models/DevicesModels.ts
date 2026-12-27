@@ -185,3 +185,9 @@ export interface SubtitleProfile {
 
 export type SubtitleDeliveryMethod =
   "Encode" | "Embed" | "External" | "Hls" | "Drop";
+
+export interface DeviceOptionsDto {
+  Id?: number;
+  DeviceId?: string | null;
+  CustomName?: string | null;
+}

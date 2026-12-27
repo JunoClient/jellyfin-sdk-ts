@@ -1,3 +1,5 @@
+import type { ItemsResponse } from "./Shared";
+
 export interface SystemStorageDto {
   ProgramDataFolder: FolderStorageDto;
   WebFolder: FolderStorageDto;
@@ -225,3 +227,48 @@ export type TrickplayScanBehavior = "Blocking" | "NonBlocking";
 
 export type ProcessPriorityClass =
   "Normal" | "Idle" | "High" | "RealTime" | "BelowNormal" | "AboveNormal";
+
+export interface ActivityLogEntry {
+  Id?: number;
+  Name?: string;
+  Overview?: string | null;
+  ShortOverview?: string | null;
+  Type?: string;
+  ItemId?: string | null;
+  Date?: string;
+  UserId?: string;
+  UserPrimaryImageTag?: string | null;
+  Severity?: LogLevel;
+}
+
+export interface ActivityLogEntryQueryResult {
+  Items?: ActivityLogEntry[];
+  TotalRecordCount?: number;
+  StartIndex?: number;
+}
+
+export type ActivityLogSortBy =
+  | "Name"
+  | "Overiew"
+  | "ShortOverview"
+  | "Type"
+  | "DateCreated"
+  | "Username"
+  | "LogSeverity";
+
+export interface ClientLogDocumentResponseDto {
+  FileName?: string;
+}
+
+export interface EndPointInfo {
+  IsLocal?: boolean;
+  IsInNetwork?: boolean;
+}
+
+export type LogLevel =
+  "Trace" | "Debug" | "Information" | "Warning" | "Error" | "Critical" | "None";
+
+export interface UtcTimeResponse {
+  RequestReceptionTime?: string;
+  ResponseTransmissionTime?: string;
+}
