@@ -22,12 +22,12 @@ export interface SearchHint {
   Series?: string;
   Status?: string;
   Album?: string;
-  AlbumId?: string;
+  AlbumId?: string | null;
   AlbumArtist?: string;
   Artists: string[];
   SongCount?: number;
   EpisodeCount?: number;
-  ChannelId?: string;
+  ChannelId?: string | null;
   ChannelName?: string;
   PrimaryImageAspectRatio?: number;
 }

@@ -8,7 +8,7 @@ export interface DeviceInfoDto {
   LastUserName?: string;
   AppName?: string;
   AppVersion?: string;
-  LastUserId?: string;
+  LastUserId?: string | null;
   DateLastActivity?: string;
   Capabilities?: ClientCapabilitiesDto;
   IconUrl?: string;
