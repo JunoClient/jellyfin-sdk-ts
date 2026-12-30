@@ -14,21 +14,46 @@ Compared the [Jellyfin demo stable OpenAPI document](https://demo.jellyfin.org/s
 
 The comparison matches HTTP methods and path templates, normalizes path parameter names and case, and counts HEAD and explicit alternate routes separately. It accounts for the builder's default GET and avoids double-counting client conveniences that delegate to API methods. Coverage here measures route presence. Request and response conformance, server behavior, and routes outside this document were outside the audit.
 
-## Implementation plan
+## Stage 1. Harmonize the existing SDK
 
-1. **Models.** Sub-agents implement and verify the required models. Use the ownership tables below so every shared type has one canonical definition.
-2. **API classes.** Once the models are in place, one sub-agent per class implements its endpoint assignment using the existing SDK pattern. ImageApi owns the `getUserImage` migration.
-3. **Client integration.** Wire the completed classes into `JellyfinClient`, coordinate public exports, and verify the SDK as a whole.
+Use the URL family as the default for SDK classes. Make an exception when the operation has a clear home in a Jellyfin workflow. Use recognizable Jellyfin operation names and keep descriptive names when they convey the request more accurately.
 
-The plan covers 276 operations across 34 classes. The audit appendix records 20 excluded operations.
+| Existing surface | Stage 1 change |
+| --- | --- |
+| `UserApi.authenticateByName` and `AuthenticationApi` | Rename `AuthenticationApi` and its client getter to `AuthenticationApi` and `client.Authentication`. Move `POST /Users/AuthenticateByName` there as `authenticateUserByName`. User management stays in `UserApi`. |
+| `LibraryApi.getSimilarItems` | Move `GET /Items/{itemId}/Similar` to `ItemsApi`. Keep `POST /Library/Refresh` in `LibraryApi` as `refreshLibrary`. |
+| `SessionApi` | Move all four `POST /Sessions/Playing` routes (start, ping, progress, and stopped) to `SessionApi` and remove the separate `Playstate` getter. |
+| `TVShowsApi` | Rename to `ShowsApi` and expose it as `client.Shows`. Episodes, seasons, next-up, and upcoming episodes stay together. |
+| `BrandingApi` | Keep the three splashscreen calls and both branding configuration methods together. The configuration setter remains a workflow exception for `POST /System/Configuration/Branding`. |
+| `DevicesApi` | Keep the class and getter name for `/Devices`. Keep `deleteDevices` plural because the route accepts an array of IDs. |
+| `ImageApi` and `MediaInfoApi` | Keep item images and playback negotiation in their workflow classes. |
 
-## Assignment summary
+Align existing method names where the Jellyfin operation is clearer, for example `deleteKey` to `revokeKey`, `getAllBackups` to `listBackups`, and `getUpcoming` to `getUpcomingEpisodes`. Preserve the token-handling behavior of `client.authenticateUserByName()` and `client.logout()`.
+
+### Existing user-image migration
+
+**Migration deliverable.** Switch the existing `getUserImage` method from `GET /Users/{userId}/Images/Primary` to `GET /UserImage` and update its options type as part of the ImageApi cleanup. Verify that the request sends `userId` in the query string and that any affected SDK examples and call sites use the new options.
+
+**Breaking change to `getUserImage` options.** Calls to `getUserImage(userId)` still work. The method sends `userId` in the query string and accepts only `tag` and `format` in its optional options object. Remove `maxWidth`, `maxHeight`, `width`, `height`, `quality`, `fillWidth`, `fillHeight`, `percentPlayed`, `unplayedCount`, `blur`, `backgroundColor`, `foregroundLayer`, and `imageIndex` from calls. The new route has no equivalent query options.
+
+Verify moved methods against the baseline inventory, confirm the new client getters and authentication flows, and check the new user-image URL and options. Add new functionality in Stage 2.
+
+## Stage 2. Add the remaining endpoint coverage
+
+Add 275 new operations after Stage 1. Together with the Stage 1 user-image route correction, this accounts for 276 of the 296 route gaps. The audit appendix records the 20 excluded operations.
+
+For each assignment, verify route-specific options and reuse the models already in the SDK. Then implement the API class using the existing request builder and wire the completed classes into `JellyfinClient`. The endpoint tables retain the OpenAPI tags for lookup.
+
+### Stage 2 assignment summary
 
 | Class | Change | Planned operations |
 | --- | --- | ---: |
 | [ItemsApi](#itemsapi) | existing | 5 |
 | [SearchApi](#searchapi) | new | 2 |
-| [CatalogApi](#catalogapi) | new | 8 |
+| [GenreApi](#genreapi) | new | 2 |
+| [PersonApi](#personapi) | new | 2 |
+| [StudioApi](#studioapi) | new | 2 |
+| [YearApi](#yearapi) | new | 2 |
 | [RecommendationsApi](#recommendationsapi) | new | 7 |
 | [CollectionsApi](#collectionsapi) | new | 4 |
 | [PlaylistsApi](#playlistsapi) | new | 11 |
@@ -44,11 +69,11 @@ The plan covers 276 operations across 34 classes. The audit appendix records 20 
 | [TrickplayApi](#trickplayapi) | new | 2 |
 | [SubtitlesApi](#subtitlesapi) | new | 10 |
 | [LyricsApi](#lyricsapi) | new | 6 |
-| [ImageApi](#imageapi) | existing | 36 |
+| [ImageApi](#imageapi) | existing | 35 |
 | [BrandingApi](#brandingapi) | existing | 1 |
 | [LibraryApi](#libraryapi) | existing | 12 |
 | [LibraryStructureApi](#librarystructureapi) | existing | 7 |
-| [AuthApi](#authapi) | existing | 2 |
+| [AuthenticationApi](#authenticationapi) | existing | 2 |
 | [DevicesApi](#devicesapi) | existing | 3 |
 | [MetadataApi](#metadataapi) | new | 16 |
 | [LiveTvConfigurationApi](#livetvconfigurationapi) | new | 12 |
@@ -61,9 +86,9 @@ The plan covers 276 operations across 34 classes. The audit appendix records 20 
 | [ChannelsApi](#channelsapi) | new | 5 |
 | [SyncPlayApi](#syncplayapi) | new | 22 |
 
-## Endpoint assignments
+### Stage 2 endpoint assignments
 
-### ItemsApi
+#### ItemsApi
 
 Item browsing and navigation. Keep resume and ancestor lookup beside the existing item queries.
 
@@ -75,7 +100,7 @@ Item browsing and navigation. Keep resume and ancestor lookup beside the existin
 | GET `/Items/{itemId}/ThemeSongs` | `GetThemeSongs` | Library | Missing |
 | GET `/Items/{itemId}/ThemeVideos` | `GetThemeVideos` | Library | Missing |
 
-### SearchApi
+#### SearchApi
 
 Search hints and item filter facets using the Filters2 contract.
 
@@ -84,22 +109,43 @@ Search hints and item filter facets using the Filters2 contract.
 | GET `/Items/Filters2` | `GetQueryFilters` | Filter | Missing |
 | GET `/Search/Hints` | `GetSearchHints` | Search | Missing |
 
-### CatalogApi
+#### GenreApi
 
-Browse people, genres, studios, and years by dimension.
+Reuse the route-specific options in `GenreModels.ts`.
 
 | Method and path | OpenAPI operation | Tag | Status |
 | --- | --- | --- | --- |
 | GET `/Genres` | `GetGenres` | Genre | Missing |
 | GET `/Genres/{genreName}` | `GetGenre` | Genre | Missing |
+
+#### PersonApi
+
+Reuse the route-specific options in `PersonModels.ts`.
+
+| Method and path | OpenAPI operation | Tag | Status |
+| --- | --- | --- | --- |
 | GET `/Persons` | `GetPersons` | Person | Missing |
 | GET `/Persons/{name}` | `GetPerson` | Person | Missing |
+
+#### StudioApi
+
+Reuse the route-specific options in `StudioModels.ts`.
+
+| Method and path | OpenAPI operation | Tag | Status |
+| --- | --- | --- | --- |
 | GET `/Studios` | `GetStudios` | Studio | Missing |
 | GET `/Studios/{name}` | `GetStudio` | Studio | Missing |
+
+#### YearApi
+
+Reuse the route-specific options in `YearModels.ts`.
+
+| Method and path | OpenAPI operation | Tag | Status |
+| --- | --- | --- | --- |
 | GET `/Years` | `GetYears` | Year | Missing |
 | GET `/Years/{year}` | `GetYear` | Year | Missing |
 
-### RecommendationsApi
+#### RecommendationsApi
 
 Put suggestions, movie recommendations, and instant mixes in one discovery surface. Give instant mixes an explicit source type or source-specific methods.
 
@@ -113,7 +159,7 @@ Put suggestions, movie recommendations, and instant mixes in one discovery surfa
 | GET `/Movies/Recommendations` | `GetMovieRecommendations` | Movie | Missing |
 | GET `/Items/Suggestions` | `GetSuggestions` | Suggestion | Missing |
 
-### CollectionsApi
+#### CollectionsApi
 
 Create and edit collections and find collections containing an item.
 
@@ -124,7 +170,7 @@ Create and edit collections and find collections containing an item.
 | DELETE `/Collections/{collectionId}/Items` | `RemoveFromCollection` | Collection | Missing |
 | GET `/Items/{itemId}/Collections` | `GetItemCollections` | Library | Missing |
 
-### PlaylistsApi
+#### PlaylistsApi
 
 Own stored playlist editing, entry ordering, and access grants. Use playlist entry IDs where required by the contract.
 
@@ -142,7 +188,7 @@ Own stored playlist editing, entry ordering, and access grants. Use playlist ent
 | POST `/Playlists/{playlistId}/Users/{userId}` | `UpdatePlaylistUser` | Playlist | Missing |
 | DELETE `/Playlists/{playlistId}/Users/{userId}` | `RemoveUserFromPlaylist` | Playlist | Missing |
 
-### UserApi
+#### UserApi
 
 Own current user, account settings, password update, and password recovery.
 
@@ -154,7 +200,7 @@ Own current user, account settings, password update, and password recovery.
 | GET `/Users/Me` | `GetCurrentUser` | User | Missing |
 | POST `/Users/Password` | `UpdateUserPassword` | User | Missing |
 
-### UserDataApi
+#### UserDataApi
 
 Own per-item user data and ratings alongside favorites and played state.
 
@@ -165,7 +211,7 @@ Own per-item user data and ratings alongside favorites and played state.
 | DELETE `/UserItems/{itemId}/Rating` | `DeleteUserItemRating` | UserData | Missing |
 | POST `/UserItems/{itemId}/Rating` | `UpdateUserItemRating` | UserData | Missing |
 
-### UserViewsApi
+#### UserViewsApi
 
 Own the user's library views and grouping options.
 
@@ -174,7 +220,7 @@ Own the user's library views and grouping options.
 | GET `/UserViews` | `GetUserViews` | UserView | Missing |
 | GET `/UserViews/GroupingOptions` | `GetGroupingOptions` | UserView | Missing |
 
-### DisplayPreferencesApi
+#### DisplayPreferencesApi
 
 Read and update client-specific display preferences.
 
@@ -183,7 +229,7 @@ Read and update client-specific display preferences.
 | GET `/DisplayPreferences/{displayPreferencesId}` | `GetDisplayPreferences` | DisplayPreference | Missing |
 | POST `/DisplayPreferences/{displayPreferencesId}` | `UpdateDisplayPreferences` | DisplayPreference | Missing |
 
-### QuickConnectApi
+#### QuickConnectApi
 
 Own the full initiate, poll, authorize, redeem workflow. Coordinate token adoption with the existing JellyfinClient authentication entry point.
 
@@ -195,7 +241,7 @@ Own the full initiate, poll, authorize, redeem workflow. Coordinate token adopti
 | POST `/QuickConnect/Initiate` | `InitiateQuickConnect` | Authentication | Missing |
 | POST `/Users/AuthenticateWithQuickConnect` | `AuthenticateWithQuickConnect` | Authentication | Missing |
 
-### SessionApi
+#### SessionApi
 
 Own session discovery, remote commands, capabilities, and viewing reports. Local playback reporting already lives in Playstate.
 
@@ -215,7 +261,7 @@ Own session discovery, remote commands, capabilities, and viewing reports. Local
 | POST `/Sessions/Capabilities/Full` | `PostFullCapabilities` | Session | Missing |
 | POST `/Sessions/Viewing` | `ReportViewing` | Session | Missing |
 
-### MediaInfoApi
+#### MediaInfoApi
 
 Own live-stream negotiation and the bitrate probe alongside PlaybackInfo.
 
@@ -225,7 +271,7 @@ Own live-stream negotiation and the bitrate probe alongside PlaybackInfo.
 | POST `/LiveStreams/Open` | `OpenLiveStream` | MediaInfo | Missing |
 | GET `/Playback/BitrateTest` | `GetBitrateTestBytes` | MediaInfo | Missing |
 
-### StreamingApi
+#### StreamingApi
 
 Own direct audio/video delivery, audio universal streaming, video attachments, and additional parts. Expose container selection as an option where it selects a route variant.
 
@@ -246,7 +292,7 @@ Own direct audio/video delivery, audio universal streaming, video attachments, a
 | GET `/Videos/{itemId}/stream.{container}` | `GetVideoStreamByContainer` | Video | Missing |
 | HEAD `/Videos/{itemId}/stream.{container}` | `HeadVideoStreamByContainer` | Video | Missing |
 
-### MediaSegmentsApi
+#### MediaSegmentsApi
 
 Expose semantic item segments such as intros and credits as playback timeline data.
 
@@ -254,7 +300,7 @@ Expose semantic item segments such as intros and credits as playback timeline da
 | --- | --- | --- | --- |
 | GET `/MediaSegments/{itemId}` | `GetItemSegments` | MediaSegment | Missing |
 
-### TrickplayApi
+#### TrickplayApi
 
 Own scrub-preview tiles and the associated HLS playlist.
 
@@ -263,7 +309,7 @@ Own scrub-preview tiles and the associated HLS playlist.
 | GET `/Videos/{itemId}/Trickplay/{width}/{index}.jpg` | `GetTrickplayTileImage` | TrickPlay | Missing |
 | GET `/Videos/{itemId}/Trickplay/{width}/tiles.m3u8` | `GetTrickplayHlsPlaylist` | TrickPlay | Missing |
 
-### SubtitlesApi
+#### SubtitlesApi
 
 Own subtitle delivery, manifests, font assets, provider lookup, and subtitle management.
 
@@ -280,7 +326,7 @@ Own subtitle delivery, manifests, font assets, provider lookup, and subtitle man
 | GET `/Videos/{routeItemId}/{routeMediaSourceId}/Subtitles/{routeIndex}/{routeStartPositionTicks}/Stream.{routeFormat}` | `GetSubtitleWithTicks` | Subtitle | Missing |
 | GET `/Videos/{routeItemId}/{routeMediaSourceId}/Subtitles/{routeIndex}/Stream.{routeFormat}` | `GetSubtitle` | Subtitle | Missing |
 
-### LyricsApi
+#### LyricsApi
 
 Own local lyrics and provider-backed discovery and download.
 
@@ -293,13 +339,9 @@ Own local lyrics and provider-backed discovery and download.
 | POST `/Audio/{itemId}/RemoteSearch/Lyrics/{lyricId}` | `DownloadRemoteLyrics` | Lyric | Missing |
 | GET `/Providers/Lyrics/{lyricId}` | `GetRemoteLyrics` | Lyric | Missing |
 
-### ImageApi
+#### ImageApi
 
 Own local item and entity images, user images, and remote artwork lookup/import. Use optional indexes and typed image targets where they make route selection clear.
-
-**Migration deliverable.** Switch the existing `getUserImage` method from `GET /Users/{userId}/Images/Primary` to `GET /UserImage` and update its options type in the same assignment. Verify that the request sends `userId` in the query string and that any affected SDK examples and call sites use the new options.
-
-**Breaking change to `getUserImage` options.** Calls to `getUserImage(userId)` still work. The method sends `userId` in the query string and accepts only `tag` and `format` in its optional options object. Remove `maxWidth`, `maxHeight`, `width`, `height`, `quality`, `fillWidth`, `fillHeight`, `percentPlayed`, `unplayedCount`, `blur`, `backgroundColor`, `foregroundLayer`, and `imageIndex` from calls. The new route has no equivalent query options.
 
 | Method and path | OpenAPI operation | Tag | Status |
 | --- | --- | --- | --- |
@@ -334,13 +376,12 @@ Own local item and entity images, user images, and remote artwork lookup/import.
 | HEAD `/Studios/{name}/Images/{imageType}/{imageIndex}` | `HeadStudioImageByIndex` | Image | Missing |
 | POST `/UserImage` | `PostUserImage` | Image | Missing |
 | DELETE `/UserImage` | `DeleteUserImage` | Image | Missing |
-| GET `/UserImage` | `GetUserImage` | Image | Route correction |
 | HEAD `/UserImage` | `HeadUserImage` | Image | Missing |
 | GET `/Items/{itemId}/RemoteImages` | `GetRemoteImages` | RemoteImage | Missing |
 | POST `/Items/{itemId}/RemoteImages/Download` | `DownloadRemoteImage` | RemoteImage | Missing |
 | GET `/Items/{itemId}/RemoteImages/Providers` | `GetRemoteImageProviders` | RemoteImage | Missing |
 
-### BrandingApi
+#### BrandingApi
 
 Expose branding CSS as text through `GET /Branding/Css` only. Both paths use `GetBrandingCss`. [Branding controller](https://fossies.org/linux/misc/jellyfin-12.4.tar.gz/jellyfin-12.4/Jellyfin.Api/Controllers/BrandingController.cs#l55)
 
@@ -348,7 +389,7 @@ Expose branding CSS as text through `GET /Branding/Css` only. Both paths use `Ge
 | --- | --- | --- | --- |
 | GET `/Branding/Css` | `GetBrandingCss` | Branding | Missing |
 
-### LibraryApi
+#### LibraryApi
 
 Own item refresh and deletion, library summaries and paths, and media-ingest notifications. The existing `GET /Items/{itemId}/Similar` covers the same action as the five type-specific routes. Skip those aliases. [Library controller](https://fossies.org/linux/misc/jellyfin-12.4.tar.gz/jellyfin-12.4/Jellyfin.Api/Controllers/LibraryController.cs#l800)
 
@@ -367,7 +408,7 @@ Own item refresh and deletion, library summaries and paths, and media-ingest not
 | POST `/Library/Series/Added` | `PostAddedSeries` | Library | Missing |
 | POST `/Library/Series/Updated` | `PostUpdatedSeries` | Library | Missing |
 
-### LibraryStructureApi
+#### LibraryStructureApi
 
 Own virtual folders, library options, and media paths.
 
@@ -381,7 +422,7 @@ Own virtual folders, library options, and media paths.
 | DELETE `/Library/VirtualFolders/Paths` | `RemoveMediaPath` | LibraryStructure | Missing |
 | POST `/Library/VirtualFolders/Paths/Update` | `UpdateMediaPath` | LibraryStructure | Missing |
 
-### AuthApi
+#### AuthenticationApi
 
 Add authentication and reset-provider discovery alongside API key management.
 
@@ -390,7 +431,7 @@ Add authentication and reset-provider discovery alongside API key management.
 | GET `/Auth/PasswordResetProviders` | `GetPasswordResetProviders` | Authentication | Missing |
 | GET `/Auth/Providers` | `GetAuthProviders` | Authentication | Missing |
 
-### DevicesApi
+#### DevicesApi
 
 Own device details and options alongside existing list and delete methods.
 
@@ -400,7 +441,7 @@ Own device details and options alongside existing list and delete methods.
 | GET `/Devices/Options` | `GetDeviceOptions` | Device | Missing |
 | POST `/Devices/Options` | `UpdateDeviceOptions` | Device | Missing |
 
-### MetadataApi
+#### MetadataApi
 
 Own metadata edits, editor info, external IDs, remote matching, and video-version management. Keep typed searches discoverable by media type.
 
@@ -423,7 +464,7 @@ Own metadata edits, editor info, external IDs, remote matching, and video-versio
 | DELETE `/Videos/{itemId}/AlternateSources` | `DeleteAlternateSources` | Video | Missing |
 | POST `/Videos/MergeVersions` | `MergeVersions` | Video | Missing |
 
-### LiveTvConfigurationApi
+#### LiveTvConfigurationApi
 
 Own tuner and listings configuration. Implement tuner discovery only through `GET /LiveTv/Tuners/Discover`. Both route attributes are on the same `LiveTvController.DiscoverTuners` action. The misspelled alias appears in the inventory for spec coverage and is excluded from implementation. [Jellyfin 12.4 controller source](https://fossies.org/linux/misc/jellyfin-12.4.tar.gz/jellyfin-12.4/Jellyfin.Api/Controllers/LiveTvController.cs#l1101)
 
@@ -442,7 +483,7 @@ Own tuner and listings configuration. Implement tuner discovery only through `GE
 | POST `/LiveTv/Tuners/{tunerId}/Reset` | `ResetTuner` | LiveTv | Missing |
 | GET `/LiveTv/Tuners/Discover` | `DiscoverTuners` | LiveTv | Missing |
 
-### SystemApi
+#### SystemApi
 
 Add server reachability, endpoint info, server time, activity logs, client-log upload, and metadata defaults. GET and POST `/System/Ping` share a controller action. Keep both verbs in the mapping. [System controller](https://fossies.org/linux/misc/jellyfin-12.4.tar.gz/jellyfin-12.4/Jellyfin.Api/Controllers/SystemController.cs#l102)
 
@@ -456,7 +497,7 @@ Add server reachability, endpoint info, server time, activity logs, client-log u
 | POST `/System/Ping` | `PostPingSystem` | System | Missing |
 | GET `/GetUtcTime` | `GetUtcTime` | System | Missing |
 
-### PluginsApi
+#### PluginsApi
 
 Own installed plugins, configuration, dashboard assets, package lifecycle, and repositories.
 
@@ -480,7 +521,7 @@ Own installed plugins, configuration, dashboard assets, package lifecycle, and r
 | POST `/Plugins/{pluginId}/Configuration` | `UpdatePluginConfiguration` | Plugin | Missing |
 | POST `/Plugins/{pluginId}/Manifest` | `GetPluginManifest` | Plugin | Missing |
 
-### ScheduledTasksApi
+#### ScheduledTasksApi
 
 Own task listing, triggers, and execution controls.
 
@@ -492,7 +533,7 @@ Own task listing, triggers, and execution controls.
 | POST `/ScheduledTasks/Running/{taskId}` | `StartTask` | ScheduledTask | Missing |
 | DELETE `/ScheduledTasks/Running/{taskId}` | `StopTask` | ScheduledTask | Missing |
 
-### StartupApi
+#### StartupApi
 
 Own wizard completion and startup-user updates.
 
@@ -501,7 +542,7 @@ Own wizard completion and startup-user updates.
 | POST `/Startup/Complete` | `CompleteWizard` | Startup | Missing |
 | POST `/Startup/User` | `UpdateStartupUser` | Startup | Missing |
 
-### LiveTvApi
+#### LiveTvApi
 
 Own channels, EPG queries, and Live TV stream and recording-file delivery.
 
@@ -518,7 +559,7 @@ Own channels, EPG queries, and Live TV stream and recording-file delivery.
 | GET `/LiveTv/Programs/{programId}` | `GetProgram` | LiveTv | Missing |
 | GET `/LiveTv/Programs/Recommended` | `GetRecommendedPrograms` | LiveTv | Missing |
 
-### LiveTvRecordingsApi
+#### LiveTvRecordingsApi
 
 Own recordings, recording folders, recording timers, and series timers.
 
@@ -540,7 +581,7 @@ Own recordings, recording folders, recording timers, and series timers.
 | POST `/LiveTv/Timers/{timerId}` | `UpdateTimer` | LiveTv | Missing |
 | GET `/LiveTv/Timers/Defaults` | `GetDefaultTimer` | LiveTv | Missing |
 
-### ChannelsApi
+#### ChannelsApi
 
 Own provider-backed Jellyfin channels, their capabilities, and item browsing.
 
@@ -552,7 +593,7 @@ Own provider-backed Jellyfin channels, their capabilities, and item browsing.
 | GET `/Channels/Features` | `GetAllChannelFeatures` | Channel | Missing |
 | GET `/Channels/Items/Latest` | `GetLatestChannelItems` | Channel | Missing |
 
-### SyncPlayApi
+#### SyncPlayApi
 
 Own group membership, shared queue, synchronization, and playback controls.
 
@@ -581,114 +622,117 @@ Own group membership, shared queue, synchronization, and playback controls.
 | POST `/SyncPlay/Stop` | `SyncPlayStop` | SyncPlay | Missing |
 | POST `/SyncPlay/Unpause` | `SyncPlayUnpause` | SyncPlay | Missing |
 
-## Shared models and ownership
+### Shared models and ownership
 
-The 276 planned operations reference 236 distinct named OpenAPI schemas through parameters, request bodies, successful responses, and their nested references. Of those, 77 are used by more than one class assignment. The table names each shared schema’s canonical TypeScript type, source file under `src/models`, and owner. Unnamed request and response shapes belong to the endpoint’s class. Existing classes listed as model owners can approve or make changes to their models even when they have no endpoint assignment.
+The registry identifies existing canonical models for the coverage work. Use it as a reuse reference alongside the SDK source. The original dependency analysis includes the user-image migration, which now belongs to Stage 1.
 
-Land shared definitions and fixes in the models phase. API agents import them from their owning modules.
+The shared models pass is already merged. API implementations should reuse the existing declarations and confirm the contract for the operation they implement.
 
-### Shared schema registry
+#### Shared schema registry
 
 | OpenAPI schema | Canonical type | Owner | Model file | Action | Planned consumers |
 | --- | --- | --- | --- | --- | --- |
 | `AccessSchedule` | `AccessSchedule` | UserApi | `UserModels.ts` | Reuse | QuickConnectApi, UserApi |
-| `AudioSpatialFormat` | `AudioSpatialFormat` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `BaseItemDto` | `BaseItemDto` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `BaseItemDtoQueryResult` | `ItemsResponse<BaseItemDto>` | ItemsApi | `Shared.ts` | Reuse generic | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, PlaylistsApi, RecommendationsApi, StreamingApi, UserViewsApi |
-| `BaseItemKind` | `BaseItemKind` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SearchApi, SessionApi, StreamingApi, UserViewsApi |
-| `BaseItemPerson` | `BaseItemPerson` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `ChannelType` | `ChannelType` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `ChapterInfo` | `ChapterInfo` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `ClientCapabilitiesDto` | `ClientCapabilitiesDto` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, QuickConnectApi, SessionApi |
-| `CodecProfile` | `CodecProfile` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
-| `CodecType` | `CodecType` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
-| `CollectionType` | `CollectionType` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `ContainerProfile` | `ContainerProfile` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
-| `DayOfWeek` | `DayOfWeek` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, ScheduledTasksApi, SessionApi, StreamingApi, UserViewsApi |
-| `DeviceProfile` | `DeviceProfile` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
-| `DirectPlayProfile` | `DirectPlayProfile` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
-| `DlnaProfileType` | `DlnaProfileType` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
+| `AudioSpatialFormat` | `AudioSpatialFormat` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `BaseItemDto` | `BaseItemDto` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `BaseItemDtoQueryResult` | `ItemsResponse<BaseItemDto>` | ItemsApi | `Shared.ts` | Reuse generic | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, PlaylistsApi, RecommendationsApi, StreamingApi, UserViewsApi |
+| `BaseItemKind` | `BaseItemKind` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SearchApi, SessionApi, StreamingApi, UserViewsApi |
+| `BaseItemPerson` | `BaseItemPerson` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `ChannelType` | `ChannelType` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `ChapterInfo` | `ChapterInfo` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `ClientCapabilitiesDto` | `ClientCapabilitiesDto` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, QuickConnectApi, SessionApi |
+| `CodecProfile` | `CodecProfile` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
+| `CodecType` | `CodecType` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
+| `CollectionType` | `CollectionType` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `ContainerProfile` | `ContainerProfile` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
+| `DayOfWeek` | `DayOfWeek` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, ScheduledTasksApi, SessionApi, StreamingApi, UserViewsApi |
+| `DeviceProfile` | `DeviceProfile` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
+| `DirectPlayProfile` | `DirectPlayProfile` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
+| `DlnaProfileType` | `DlnaProfileType` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
 | `DynamicDayOfWeek` | `DynamicDayOfWeek` | UserApi | `UserModels.ts` | Reuse | QuickConnectApi, UserApi |
-| `EncodingContext` | `EncodingContext` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi, StreamingApi |
-| `ExternalUrl` | `ExternalUrl` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `ExtraType` | `ExtraType` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `GeneralCommandType` | `GeneralCommandType` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, QuickConnectApi, SessionApi |
+| `EncodingContext` | `EncodingContext` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi, StreamingApi |
+| `ExternalUrl` | `ExternalUrl` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `ExtraType` | `ExtraType` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `GeneralCommandType` | `GeneralCommandType` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, QuickConnectApi, SessionApi |
 | `HardwareAccelerationType` | `HardwareAccelerationType` | SessionApi | `SessionModels.ts` | Reuse | QuickConnectApi, SessionApi |
 | `ImageOption` | `ImageOption` | LibraryStructureApi | `LibraryStructureModels.ts` | Reuse | LibraryApi, LibraryStructureApi |
-| `ImageOrientation` | `ImageOrientation` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `ImageType` | `ImageType` | ImageApi | `ImageModels.ts` | Reuse | CatalogApi, ImageApi, ItemsApi, LibraryApi, LibraryStructureApi, LiveTvApi, LiveTvRecordingsApi, PlaylistsApi, RecommendationsApi |
-| `IsoType` | `IsoType` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `ItemFields` | `ItemFields` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LiveTvApi, LiveTvRecordingsApi, PlaylistsApi, RecommendationsApi |
-| `ItemFilter` | `ItemFilter` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi |
-| `ItemSortBy` | `ItemSortBy` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, ItemsApi, LiveTvApi |
-| `LocationType` | `LocationType` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `MediaAttachment` | `MediaAttachment` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `MediaProtocol` | `MediaProtocol` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `MediaSourceInfo` | `MediaSourceInfo` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `MediaSourceType` | `MediaSourceType` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `MediaStream` | `MediaStream` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `MediaStreamProtocol` | `MediaStreamProtocol` | DevicesApi | `DevicesModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, DevicesApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `MediaStreamType` | `MediaStreamType` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `MediaType` | `MediaType` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, DevicesApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SearchApi, SessionApi, StreamingApi, UserViewsApi |
-| `MediaUrl` | `MediaUrl` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `MetadataField` | `MetadataField` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `NameGuidPair` | `NameGuidPair` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SearchApi, SessionApi, StreamingApi, UserViewsApi |
-| `NameIdPair` | `NameIdPair` | Integration | `Shared.ts` | Add once | AuthApi, LiveTvConfigurationApi |
+| `ImageOrientation` | `ImageOrientation` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `ImageType` | `ImageType` | ImageApi | `ImageModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ImageApi, ItemsApi, LibraryApi, LibraryStructureApi, LiveTvApi, LiveTvRecordingsApi, PlaylistsApi, RecommendationsApi |
+| `IsoType` | `IsoType` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `ItemFields` | `ItemFields` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LiveTvApi, LiveTvRecordingsApi, PlaylistsApi, RecommendationsApi |
+| `ItemFilter` | `ItemFilter` | ItemsApi | `ItemsModels.ts` | Reuse | PersonApi, ChannelsApi |
+| `ItemSortBy` | `ItemSortBy` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, YearApi, ChannelsApi, ItemsApi, LiveTvApi |
+| `LocationType` | `LocationType` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `MediaAttachment` | `MediaAttachment` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `MediaProtocol` | `MediaProtocol` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `MediaSourceInfo` | `MediaSourceInfo` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `MediaSourceType` | `MediaSourceType` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `MediaStream` | `MediaStream` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `MediaStreamProtocol` | `MediaStreamProtocol` | DevicesApi | `DeviceModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, DevicesApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `MediaStreamType` | `MediaStreamType` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `MediaType` | `MediaType` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, DevicesApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SearchApi, SessionApi, StreamingApi, UserViewsApi |
+| `MediaUrl` | `MediaUrl` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `MetadataField` | `MetadataField` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `NameGuidPair` | `NameGuidPair` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SearchApi, SessionApi, StreamingApi, UserViewsApi |
+| `NameIdPair` | `NameIdPair` | Integration | `Shared.ts` | Reuse | AuthenticationApi, LiveTvConfigurationApi |
 | `NameValuePair` | `NameValuePair` | SystemApi | `SystemModels.ts` | Reuse | LiveTvConfigurationApi, MetadataApi, SearchApi |
-| `PersonKind` | `PersonKind` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `PlayAccess` | `PlayAccess` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `PlaybackOrder` | `PlaybackOrder` | PlaystateApi | `PlaystateModels.ts` | Reuse | QuickConnectApi, SessionApi |
+| `PersonKind` | `PersonKind` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `PlayAccess` | `PlayAccess` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `PlaybackOrder` | `PlaybackOrder` | SessionApi | `PlaybackModels.ts` | Reuse | QuickConnectApi, SessionApi |
 | `PlayerStateInfo` | `PlayerStateInfo` | SessionApi | `SessionModels.ts` | Reuse | QuickConnectApi, SessionApi |
-| `PlayMethod` | `PlayMethod` | PlaystateApi | `PlaystateModels.ts` | Reuse | QuickConnectApi, SessionApi |
-| `ProfileCondition` | `ProfileCondition` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
-| `ProfileConditionType` | `ProfileConditionType` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
-| `ProfileConditionValue` | `ProfileConditionValue` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
-| `ProgramAudio` | `ProgramAudio` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `QueueItem` | `QueueItem` | PlaystateApi | `PlaystateModels.ts` | Reuse | QuickConnectApi, SessionApi |
-| `RepeatMode` | `RepeatMode` | PlaystateApi | `PlaystateModels.ts` | Reuse | QuickConnectApi, SessionApi |
+| `PlayMethod` | `PlayMethod` | SessionApi | `PlaybackModels.ts` | Reuse | QuickConnectApi, SessionApi |
+| `ProfileCondition` | `ProfileCondition` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
+| `ProfileConditionType` | `ProfileConditionType` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
+| `ProfileConditionValue` | `ProfileConditionValue` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
+| `ProgramAudio` | `ProgramAudio` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `QueueItem` | `QueueItem` | SessionApi | `PlaybackModels.ts` | Reuse | QuickConnectApi, SessionApi |
+| `RepeatMode` | `RepeatMode` | SessionApi | `PlaybackModels.ts` | Reuse | QuickConnectApi, SessionApi |
 | `SessionInfoDto` | `SessionInfoDto` | SessionApi | `SessionModels.ts` | Reuse | QuickConnectApi, SessionApi |
 | `SessionUserInfo` | `SessionUserInfo` | SessionApi | `SessionModels.ts` | Reuse | QuickConnectApi, SessionApi |
-| `SortOrder` | `SortOrder` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, DisplayPreferencesApi, ItemsApi, LiveTvApi, LiveTvRecordingsApi, SystemApi |
-| `SubtitleDeliveryMethod` | `SubtitleDeliveryMethod` | DevicesApi | `DevicesModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, DevicesApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `SortOrder` | `SortOrder` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, YearApi, ChannelsApi, DisplayPreferencesApi, ItemsApi, LiveTvApi, LiveTvRecordingsApi, SystemApi |
+| `SubtitleDeliveryMethod` | `SubtitleDeliveryMethod` | DevicesApi | `DeviceModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, DevicesApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
 | `SubtitlePlaybackMode` | `SubtitlePlaybackMode` | UserApi | `UserModels.ts` | Reuse | QuickConnectApi, UserApi |
-| `SubtitleProfile` | `SubtitleProfile` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
+| `SubtitleProfile` | `SubtitleProfile` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
 | `SyncPlayUserAccessType` | `SyncPlayUserAccessType` | UserApi | `UserModels.ts` | Reuse | QuickConnectApi, UserApi |
 | `TranscodeReason` | `TranscodeReason` | SessionApi | `SessionModels.ts` | Reuse | QuickConnectApi, SessionApi |
-| `TranscodeSeekInfo` | `TranscodeSeekInfo` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
+| `TranscodeSeekInfo` | `TranscodeSeekInfo` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
 | `TranscodingInfo` | `TranscodingInfo` | SessionApi | `SessionModels.ts` | Reuse | QuickConnectApi, SessionApi |
-| `TranscodingProfile` | `TranscodingProfile` | DevicesApi | `DevicesModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
-| `TransportStreamTimestamp` | `TransportStreamTimestamp` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `TrickplayInfoDto` | `TrickplayInfoDto` | ItemsApi | `ItemsModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `TranscodingProfile` | `TranscodingProfile` | DevicesApi | `DeviceModels.ts` | Reuse | DevicesApi, MediaInfoApi, QuickConnectApi, SessionApi |
+| `TransportStreamTimestamp` | `TransportStreamTimestamp` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `TrickplayInfoDto` | `TrickplayInfoDto` | ItemsApi | `ItemsModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
 | `UnratedItem` | `UnratedItem` | UserApi | `UserModels.ts` | Reuse | QuickConnectApi, UserApi |
 | `UserConfiguration` | `UserConfiguration` | UserApi | `UserModels.ts` | Reuse | QuickConnectApi, UserApi |
 | `UserDto` | `UserDto` | UserApi | `UserModels.ts` | Reuse | QuickConnectApi, UserApi |
-| `UserItemDataDto` | `UserItemDataDto` | UserApi | `UserModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserDataApi, UserViewsApi |
+| `UserItemDataDto` | `UserItemDataDto` | UserApi | `UserModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserDataApi, UserViewsApi |
 | `UserPolicy` | `UserPolicy` | UserApi | `UserModels.ts` | Reuse | QuickConnectApi, UserApi |
-| `Video3DFormat` | `Video3DFormat` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `VideoRange` | `VideoRange` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `VideoRangeType` | `VideoRangeType` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
-| `VideoType` | `VideoType` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | CatalogApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `Video3DFormat` | `Video3DFormat` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `VideoRange` | `VideoRange` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `VideoRangeType` | `VideoRangeType` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
+| `VideoType` | `VideoType` | MediaInfoApi | `MediaInfoModels.ts` | Reuse | GenreApi, PersonApi, StudioApi, YearApi, ChannelsApi, CollectionsApi, ItemsApi, LibraryApi, LiveTvApi, LiveTvRecordingsApi, MediaInfoApi, MetadataApi, PlaylistsApi, QuickConnectApi, RecommendationsApi, SessionApi, StreamingApi, UserViewsApi |
 
-### Reuse and contract checks
+#### Reuse and contract checks
 
 - `BaseItemDtoQueryResult` maps to `ItemsResponse<BaseItemDto>`. Reuse the existing `Items`, `TotalRecordCount`, and `StartIndex` envelope. ItemsApi owns any compatibility correction to this generic in coordination with integration.
-- Add `NameIdPair` once for AuthApi provider discovery and LiveTvConfigurationApi tuner host types. Its `Name` and `Id` are optional nullable strings. Keep `NameGuidPair` as its existing item model with its own contract.
-- QuickConnectApi reuses `AuthenticationResult` from UserApi, including its nested `SessionInfoDto` from SessionApi. ImageApi reuses `ImageFormat` and owns the narrower user-image options type described in its assignment.
+- Reuse `NameIdPair` from `Shared.ts` for AuthenticationApi provider discovery and LiveTvConfigurationApi tuner host types. Keep `NameGuidPair` as its existing item model with its own contract.
+- QuickConnectApi reuses `AuthenticationResult` from UserApi, including its nested `SessionInfoDto` from SessionApi. ImageApi reuses `ImageFormat` and owns the narrower user-image options type described in Stage 1.
 - PluginsApi reuses `PackageInfo`, `VersionInfo`, `RepositoryInfo` from `SystemModels.ts`. SystemApi owns the existing declarations because server installation data also uses them. Package metadata uses lower camel case keys, while repository settings use PascalCase keys.
 - SyncPlayApi owns `GroupRepeatMode`, `GroupShuffleMode` under the SyncPlay wire contract. The shuffle values are `Sorted`, `Shuffle`. The existing `PlaybackOrder` uses `Default` in place of `Sorted`. Keep `UpdateUserItemDataDto` under UserDataApi as the write contract alongside the existing `UserItemDataDto` read model owned by UserApi.
 - `ProblemDetails` is referenced by error responses on 124 planned operations. The integration owner handles it centrally if structured error decoding is added to `JellyfinApiError`. Current endpoint assignments can use the existing error handling.
 
 Reuse designates a canonical declaration. Validate field names, optionality, nullability, and enum values against each relevant contract before changing that declaration. Preserve differences between wire contracts where they affect serialization.
 
-### Class-specific schema ownership
+#### Class-specific schema ownership
 
-The table lists the remaining named schemas, including nested dependencies. Each class owns new declarations in its domain model file. Existing declarations stay with the owner and file shown, including models used by older SDK calls outside this audit. Shared schemas are listed in the registry above.
+The table lists the remaining named schemas, including nested dependencies. Reuse the existing declarations from the models pass. The assignment identifies which class needs each contract. Shared schemas are listed in the registry above.
 
-| Assignment | New declarations owned by this class | Existing declarations to reuse, by owner |
+| Assignment | Stage 2 model dependencies | Existing declarations to reuse, by owner |
 | --- | --- | --- |
 | ItemsApi | `AllThemeMediaResult`, `ThemeMediaResult` | — |
 | SearchApi | `QueryFilters`, `SearchHint`, `SearchHintResult` | — |
-| CatalogApi | — | — |
+| GenreApi | — | — |
+| PersonApi | — | — |
+| StudioApi | — | — |
+| YearApi | — | — |
 | RecommendationsApi | `RecommendationDto`, `RecommendationType` | — |
 | CollectionsApi | `CollectionCreationResult` | — |
 | PlaylistsApi | `CreatePlaylistDto`, `PlaylistCreationResult`, `PlaylistDto`, `PlaylistUserPermissions`, `UpdatePlaylistDto`, `UpdatePlaylistUserDto` | — |
@@ -708,8 +752,8 @@ The table lists the remaining named schemas, including nested dependencies. Each
 | BrandingApi | — | — |
 | LibraryApi | `ItemCounts`, `LibraryOptionInfoDto`, `LibraryOptionsResultDto`, `LibraryTypeOptionsDto`, `MediaUpdateInfoDto`, `MediaUpdateInfoPathDto`, `MetadataRefreshMode` | — |
 | LibraryStructureApi | `AddVirtualFolderDto`, `MediaPathDto`, `UpdateLibraryOptionsDto`, `UpdateMediaPathRequestDto` | LibraryStructureApi in `LibraryStructureModels.ts` `CollectionTypeOptions`, `EmbeddedSubtitleOptions`, `LibraryOptions`, `MediaPathInfo`, `TypeOptions` |
-| AuthApi | — | — |
-| DevicesApi | `DeviceOptionsDto` | DevicesApi in `DevicesModels.ts` `DeviceInfoDto` |
+| AuthenticationApi | — | — |
+| DevicesApi | `DeviceOptionsDto` | DevicesApi in `DeviceModels.ts` `DeviceInfoDto` |
 | MetadataApi | `AlbumInfo`, `AlbumInfoRemoteSearchQuery`, `ArtistInfo`, `ArtistInfoRemoteSearchQuery`, `BookInfo`, `BookInfoRemoteSearchQuery`, `BoxSetInfo`, `BoxSetInfoRemoteSearchQuery`, `ExternalIdInfo`, `ExternalIdMediaType`, `MetadataEditorInfo`, `MovieInfo`, `MovieInfoRemoteSearchQuery`, `MusicVideoInfo`, `MusicVideoInfoRemoteSearchQuery`, `PersonLookupInfo`, `PersonLookupInfoRemoteSearchQuery`, `RemoteSearchResult`, `SeriesInfo`, `SeriesInfoRemoteSearchQuery`, `SongInfo`, `TrailerInfo`, `TrailerInfoRemoteSearchQuery` | LocalizationApi in `LocalizationModels.ts` `CountryInfo`, `CultureDto`, `ParentalRating`, `ParentalRatingScore` |
 | LiveTvConfigurationApi | `ChannelMappingOptionsDto`, `ListingsProviderInfo`, `SetChannelMappingDto`, `TunerChannelMapping`, `TunerHostInfo` | — |
 | SystemApi | `ActivityLogEntry`, `ActivityLogEntryQueryResult`, `ActivityLogSortBy`, `ClientLogDocumentResponseDto`, `EndPointInfo`, `LogLevel`, `UtcTimeResponse` | SystemApi in `SystemModels.ts` `MetadataOptions` |
@@ -723,7 +767,7 @@ The table lists the remaining named schemas, including nested dependencies. Each
 
 ## Audit appendix
 
-These operations account for the difference between the 296 route gaps and the 276 planned operations. Both deprecated startup-user GET routes share the same action. [Startup controller](https://fossies.org/linux/misc/jellyfin-12.4.tar.gz/jellyfin-12.4/Jellyfin.Api/Controllers/StartupController.cs#l109)
+These operations account for the difference between the 296 route gaps and the 276 operations addressed across both stages. Both deprecated startup-user GET routes share the same action. [Startup controller](https://fossies.org/linux/misc/jellyfin-12.4.tar.gz/jellyfin-12.4/Jellyfin.Api/Controllers/StartupController.cs#l109)
 
 | Method and path | OpenAPI operation | Tag | Exclusion reason |
 | --- | --- | --- | --- |
