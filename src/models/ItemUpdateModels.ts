@@ -12,6 +12,6 @@ export interface MetadataEditorInfo {
   Countries?: Array<CountryInfo>;
   Cultures?: Array<CultureDto>;
   ExternalIdInfos?: Array<ExternalIdInfo>;
-  ContentType?: CollectionType | null;
+  ContentType?: CollectionType;
   ContentTypeOptions?: Array<NameValuePair>;
 }

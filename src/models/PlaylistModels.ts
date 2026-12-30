@@ -14,7 +14,7 @@ export interface PlaylistCreationResult {
 }
 
 export interface PlaylistDto {
-  OpenAccess?: boolean;
+  OpenAccess: boolean;
   Shares: PlaylistUserPermissions[];
   ItemIds: string[];
 }

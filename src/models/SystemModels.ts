@@ -12,49 +12,42 @@ export interface SystemStorageDto {
 }
 
 export interface PublicSystemInfo {
-  LocalAddress?: string | null;
-  ServerName?: string | null;
-  Version?: string | null;
-  ProductName?: string | null;
-  OperatingSystem?: string | null;
-  Id?: string | null;
-  StartupWizardCompleted?: boolean | null;
+  LocalAddress: string;
+  ServerName: string;
+  Version: string;
+  ProductName: string;
+  OperatingSystem: string;
+  Id: string;
+  StartupWizardCompleted: boolean;
 }
 
-export interface SystemInfo {
-  LocalAddress?: string | null;
-  ServerName?: string | null;
-  Version?: string | null;
-  ProductName?: string | null;
-  OperatingSystem?: string | null;
-  Id?: string | null;
-  StartupWizardCompleted?: boolean | null;
-  OperatingSystemDisplayName?: string | null;
-  PackageName?: string | null;
-  HasPendingRestart?: boolean;
-  IsShuttingDown?: boolean;
-  SupportsLibraryMonitor?: boolean;
-  WebSocketPortNumber?: number;
-  CompletedInstallations?: InstallationInfo[] | null;
-  CanSelfRestart?: boolean;
-  CanLaunchWebBrowser?: boolean;
-  ProgramDataPath?: string | null;
-  WebPath?: string | null;
-  ItemsByNamePath?: string | null;
-  CachePath?: string | null;
-  LogPath?: string | null;
-  InternalMetadataPath?: string | null;
-  TranscodingTempPath?: string | null;
-  CastReceiverApplications?: CastReceiverApplication[] | null;
-  HasUpdateAvailable?: boolean;
-  EncoderLocation?: string | null;
-  SystemArchitecture?: string | null;
+export interface SystemInfo extends PublicSystemInfo {
+  OperatingSystemDisplayName: string;
+  PackageName?: string;
+  HasPendingRestart: boolean;
+  IsShuttingDown: boolean;
+  SupportsLibraryMonitor: boolean;
+  WebSocketPortNumber: number;
+  CompletedInstallations: InstallationInfo[];
+  CanSelfRestart: boolean;
+  CanLaunchWebBrowser: boolean;
+  ProgramDataPath: string;
+  WebPath: string;
+  ItemsByNamePath: string;
+  CachePath: string;
+  LogPath: string;
+  InternalMetadataPath: string;
+  TranscodingTempPath: string;
+  CastReceiverApplications?: CastReceiverApplication[];
+  HasUpdateAvailable: boolean;
+  EncoderLocation: string;
+  SystemArchitecture: string;
 }
 
 export interface LogFile {
-  DateCreated?: string;
-  DateModified?: string;
-  Size?: number;
+  DateCreated: string;
+  DateModified: string;
+  Size: number;
   Name: string;
 }
 
@@ -119,10 +112,10 @@ export interface ServerConfiguration {
 
 export interface FolderStorageDto {
   Path: string;
-  FreeSpace?: number;
-  UsedSpace?: number;
-  StorageType?: string | null;
-  DeviceId?: string | null;
+  FreeSpace: number;
+  UsedSpace: number;
+  StorageType?: string;
+  DeviceId?: string;
 }
 
 export interface LibraryStorageDto {
@@ -132,13 +125,13 @@ export interface LibraryStorageDto {
 }
 
 export interface InstallationInfo {
-  Guid?: string;
-  Name?: string | null;
-  Version?: string | null;
-  Changelog?: string | null;
-  SourceUrl?: string | null;
-  Checksum?: string | null;
-  PackageInfo?: PackageInfo | null;
+  Guid: string;
+  Name?: string;
+  Version?: string;
+  Changelog?: string;
+  SourceUrl?: string;
+  Checksum?: string;
+  PackageInfo?: PackageInfo;
 }
 
 export interface PackageInfo {
@@ -147,21 +140,21 @@ export interface PackageInfo {
   overview?: string;
   owner?: string;
   category?: string;
-  guid?: string;
+  guid: string;
   versions?: VersionInfo[];
-  imageUrl?: string | null;
+  imageUrl?: string;
 }
 
 export interface VersionInfo {
   version?: string;
   VersionNumber?: string;
-  changelog?: string | null;
-  targetAbi?: string | null;
-  sourceUrl?: string | null;
-  checksum?: string | null;
-  timestamp?: string | null;
-  repositoryName?: string;
-  repositoryUrl?: string;
+  changelog?: string;
+  targetAbi?: string;
+  sourceUrl?: string;
+  checksum?: string;
+  timestamp?: string;
+  repositoryName: string;
+  repositoryUrl: string;
 }
 
 export interface CastReceiverApplication {
@@ -229,23 +222,19 @@ export type ProcessPriorityClass =
   "Normal" | "Idle" | "High" | "RealTime" | "BelowNormal" | "AboveNormal";
 
 export interface ActivityLogEntry {
-  Id?: number;
+  Id: number;
   Name?: string;
-  Overview?: string | null;
-  ShortOverview?: string | null;
+  Overview?: string;
+  ShortOverview?: string;
   Type?: string;
-  ItemId?: string | null;
-  Date?: string;
-  UserId?: string;
-  UserPrimaryImageTag?: string | null;
-  Severity?: LogLevel;
+  ItemId?: string;
+  Date: string;
+  UserId: string;
+  UserPrimaryImageTag?: string;
+  Severity: LogLevel;
 }
 
-export interface ActivityLogEntryQueryResult {
-  Items?: ActivityLogEntry[];
-  TotalRecordCount?: number;
-  StartIndex?: number;
-}
+export type ActivityLogEntryQueryResult = ItemsResponse<ActivityLogEntry>;
 
 export type ActivityLogSortBy =
   | "Name"
@@ -261,7 +250,7 @@ export interface ClientLogDocumentResponseDto {
 }
 
 export interface EndPointInfo {
-  IsLocal?: boolean;
+  IsLocal: boolean;
   IsInNetwork?: boolean;
 }
 
@@ -269,6 +258,6 @@ export type LogLevel =
   "Trace" | "Debug" | "Information" | "Warning" | "Error" | "Critical" | "None";
 
 export interface UtcTimeResponse {
-  RequestReceptionTime?: string;
-  ResponseTransmissionTime?: string;
+  RequestReceptionTime: string;
+  ResponseTransmissionTime: string;
 }

@@ -2,22 +2,22 @@ export interface BasePluginConfiguration {}
 
 export interface ConfigurationPageInfo {
   Name?: string;
-  EnableInMainMenu?: boolean;
-  MenuSection?: string | null;
-  MenuIcon?: string | null;
-  DisplayName?: string | null;
-  PluginId?: string | null;
+  EnableInMainMenu: boolean;
+  MenuSection?: string;
+  MenuIcon?: string;
+  DisplayName?: string;
+  PluginId?: string;
 }
 
 export interface PluginInfo {
   Name?: string;
   Version?: string;
-  ConfigurationFileName?: string | null;
+  ConfigurationFileName?: string;
   Description?: string;
-  Id?: string;
-  CanUninstall?: boolean;
-  HasImage?: boolean;
-  Status?: PluginStatus;
+  Id: string;
+  CanUninstall: boolean;
+  HasImage: boolean;
+  Status: PluginStatus;
 }
 
 export type PluginStatus =

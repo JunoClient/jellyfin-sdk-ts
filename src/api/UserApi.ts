@@ -3,7 +3,12 @@
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
 
-import type { AuthenticationResult, UserDto, UserPolicy } from "../models";
+import type {
+  AuthenticationResult,
+  UpdateUserParameters,
+  UserDto,
+  UserPolicy,
+} from "../models";
 
 type UsersRequestType = {
   isHidden?: boolean;
@@ -84,7 +89,7 @@ export class UserApi extends BaseApi {
    * @returns {Promise<void>} A promise that resolves when the user is
    *                          updated.
    */
-  public updateUser(user: UserDto) {
+  public updateUser(user: UpdateUserParameters) {
     return new RequestBuilder<void>(this.configuration)
       .withMethod("POST")
       .withEndpoint("/Users")

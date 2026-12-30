@@ -9,14 +9,14 @@ export const RefreshStatus = {
 export type RefreshStatus = (typeof RefreshStatus)[keyof typeof RefreshStatus];
 
 export interface VirtualFolderInfo {
-  Name?: string | null;
-  Locations?: string[] | null;
-  CollectionType?: CollectionTypeOptions | null;
+  Name?: string;
+  Locations?: string[];
+  CollectionType?: CollectionTypeOptions;
   LibraryOptions?: LibraryOptions | null;
-  ItemId?: string | null;
-  PrimaryImageItemId?: string | null;
+  ItemId?: string;
+  PrimaryImageItemId?: string;
   RefreshProgress?: number | null;
-  RefreshStatus?: string | null;
+  RefreshStatus?: string;
 }
 
 export type CollectionTypeOptions =

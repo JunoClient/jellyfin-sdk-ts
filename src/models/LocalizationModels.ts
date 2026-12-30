@@ -1,8 +1,8 @@
 export interface CountryInfo {
-  Name?: string | null;
-  DisplayName?: string | null;
-  TwoLetterISORegionName?: string | null;
-  ThreeLetterISORegionName?: string | null;
+  Name?: string;
+  DisplayName?: string;
+  TwoLetterISORegionName?: string;
+  ThreeLetterISORegionName?: string;
 }
 
 export interface CultureDto {
@@ -14,17 +14,17 @@ export interface CultureDto {
 }
 
 export interface LocalizationOption {
-  Name?: string | null;
+  Name?: string;
   Value?: string | null;
 }
 
 export interface ParentalRating {
   Name?: string;
-  Value?: number | null;
-  RatingScore?: ParentalRatingScore | null;
+  Value?: number;
+  RatingScore?: ParentalRatingScore;
 }
 
 export interface ParentalRatingScore {
-  score?: number;
-  subScore?: number | null;
+  score: number;
+  subScore?: number;
 }

@@ -1,80 +1,77 @@
-import type {
-  ClientCapabilitiesDto,
-  GeneralCommandType,
-} from "./DevicesModels";
+import type { ClientCapabilitiesDto, GeneralCommandType } from "./DeviceModels";
 import type { BaseItemDto, MediaType } from "./ItemsModels";
 import type {
   PlaybackOrder,
   PlayMethod,
   QueueItem,
   RepeatMode,
-} from "./PlaystateModels";
+} from "./PlaybackModels";
 
 export interface SessionInfoDto {
-  PlayState?: PlayerStateInfo | null;
-  AdditionalUsers?: SessionUserInfo[] | null;
-  Capabilities?: ClientCapabilitiesDto | null;
-  RemoteEndPoint?: string | null;
-  PlayableMediaTypes?: MediaType[];
-  Id?: string | null;
-  UserId?: string;
-  UserName?: string | null;
-  Client?: string | null;
-  LastActivityDate?: string;
-  LastPlaybackCheckIn?: string;
-  LastPausedDate?: string | null;
-  DeviceName?: string | null;
-  DeviceType?: string | null;
-  NowPlayingItem?: BaseItemDto | null;
-  NowViewingItem?: BaseItemDto | null;
-  DeviceId?: string | null;
-  ApplicationVersion?: string | null;
-  TranscodingInfo?: TranscodingInfo | null;
-  IsActive?: boolean;
-  SupportsMediaControl?: boolean;
-  SupportsRemoteControl?: boolean;
-  NowPlayingQueue?: QueueItem[] | null;
-  HasCustomDeviceName?: boolean;
-  PlaylistItemId?: string | null;
-  ServerId?: string | null;
-  UserPrimaryImageTag?: string | null;
-  SupportedCommands?: GeneralCommandType[];
+  PlayState?: PlayerStateInfo;
+  AdditionalUsers?: SessionUserInfo[];
+  Capabilities?: ClientCapabilitiesDto;
+  RemoteEndPoint?: string;
+  PlayableMediaTypes: MediaType[];
+  Id?: string;
+  UserId: string;
+  UserName?: string;
+  Client?: string;
+  LastActivityDate: string;
+  LastPlaybackCheckIn: string;
+  LastPausedDate?: string;
+  DeviceName?: string;
+  DeviceType?: string;
+  NowPlayingItem?: BaseItemDto;
+  NowViewingItem?: BaseItemDto;
+  DeviceId?: string;
+  ApplicationVersion?: string;
+  TranscodingInfo?: TranscodingInfo;
+  IsActive: boolean;
+  SupportsMediaControl: boolean;
+  SupportsRemoteControl: boolean;
+  NowPlayingQueue?: QueueItem[];
+  HasCustomDeviceName: boolean;
+  PlaylistItemId?: string;
+  ServerId?: string;
+  UserPrimaryImageTag?: string;
+  SupportedCommands: GeneralCommandType[];
 }
 
 export interface PlayerStateInfo {
-  PositionTicks?: number | null;
-  CanSeek?: boolean;
-  IsPaused?: boolean;
-  IsMuted?: boolean;
-  VolumeLevel?: number | null;
-  AudioStreamIndex?: number | null;
-  SubtitleStreamIndex?: number | null;
-  MediaSourceId?: string | null;
-  PlayMethod?: PlayMethod | null;
-  RepeatMode?: RepeatMode;
-  PlaybackOrder?: PlaybackOrder;
-  LiveStreamId?: string | null;
+  PositionTicks?: number;
+  CanSeek: boolean;
+  IsPaused: boolean;
+  IsMuted: boolean;
+  VolumeLevel?: number;
+  AudioStreamIndex?: number;
+  SubtitleStreamIndex?: number;
+  MediaSourceId?: string;
+  PlayMethod?: PlayMethod;
+  RepeatMode: RepeatMode;
+  PlaybackOrder: PlaybackOrder;
+  LiveStreamId?: string;
 }
 
 export interface TranscodingInfo {
-  AudioCodec?: string | null;
-  VideoCodec?: string | null;
-  Container?: string | null;
-  IsVideoDirect?: boolean;
-  IsAudioDirect?: boolean;
-  Bitrate?: number | null;
-  Framerate?: number | null;
-  CompletionPercentage?: number | null;
-  Width?: number | null;
-  Height?: number | null;
-  AudioChannels?: number | null;
-  HardwareAccelerationType?: HardwareAccelerationType | null;
-  TranscodeReasons?: TranscodeReason[];
+  AudioCodec?: string;
+  VideoCodec?: string;
+  Container?: string;
+  IsVideoDirect: boolean;
+  IsAudioDirect: boolean;
+  Bitrate?: number;
+  Framerate?: number;
+  CompletionPercentage?: number;
+  Width?: number;
+  Height?: number;
+  AudioChannels?: number;
+  HardwareAccelerationType?: HardwareAccelerationType;
+  TranscodeReasons: TranscodeReason[];
 }
 
 export interface SessionUserInfo {
-  UserId?: string;
-  UserName?: string | null;
+  UserId: string;
+  UserName?: string;
 }
 
 export interface GeneralCommand {

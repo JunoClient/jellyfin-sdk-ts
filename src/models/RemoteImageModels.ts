@@ -8,20 +8,20 @@ export interface ImageProviderInfo {
 export type RatingType = "Score" | "Likes";
 
 export interface RemoteImageInfo {
-  ProviderName?: string | null;
-  Url?: string | null;
-  ThumbnailUrl?: string | null;
-  Height?: number | null;
-  Width?: number | null;
-  CommunityRating?: number | null;
-  VoteCount?: number | null;
-  Language?: string | null;
-  Type?: ImageType;
-  RatingType?: RatingType;
+  ProviderName?: string;
+  Url?: string;
+  ThumbnailUrl?: string;
+  Height?: number;
+  Width?: number;
+  CommunityRating?: number;
+  VoteCount?: number;
+  Language?: string;
+  Type: ImageType;
+  RatingType: RatingType;
 }
 
 export interface RemoteImageResult {
-  Images?: Array<RemoteImageInfo> | null;
-  TotalRecordCount?: number;
-  Providers?: Array<string> | null;
+  Images: Array<RemoteImageInfo>;
+  TotalRecordCount: number;
+  Providers: Array<string>;
 }

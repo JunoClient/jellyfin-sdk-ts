@@ -1,3 +1,3 @@
 export interface CollectionCreationResult {
-  Id?: string;
+  Id: string;
 }

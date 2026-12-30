@@ -1,11 +1,11 @@
 export interface DefaultDirectoryBrowserInfoDto {
-  Path?: string | null;
+  Path?: string;
 }
 
 export interface FileSystemEntryInfo {
   Name?: string;
   Path?: string;
-  Type?: FileSystemEntryType;
+  Type: FileSystemEntryType;
 }
 
 export interface ValidatePathDto {

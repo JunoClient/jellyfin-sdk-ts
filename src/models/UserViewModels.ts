@@ -1,4 +1,4 @@
 export interface SpecialViewOptionDto {
-  Name?: string | null;
-  Id?: string | null;
+  Name?: string;
+  Id?: string;
 }

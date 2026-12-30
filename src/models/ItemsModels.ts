@@ -1,4 +1,4 @@
-import type { ImageType } from "./ImageModels";
+import type { ImageBlurHashes, ImageType } from "./ImageModels";
 import type {
   IsoType,
   MediaSourceInfo,
@@ -12,7 +12,7 @@ export interface BaseItemDto {
   Name?: string | null;
   OriginalTitle?: string | null;
   ServerId?: string | null;
-  Id?: string;
+  Id: string;
   Etag?: string | null;
   SourceType?: string | null;
   PlaylistItemId?: string | null;
@@ -106,21 +106,7 @@ export interface BaseItemDto {
   ParentArtItemId?: string | null;
   ParentArtImageTag?: string | null;
   SeriesThumbImageTag?: string | null;
-  ImageBlurHashes?: {
-    Primary?: Record<string, string | null>;
-    Art?: Record<string, string | null>;
-    Backdrop?: Record<string, string | null>;
-    Banner?: Record<string, string | null>;
-    Logo?: Record<string, string | null>;
-    Thumb?: Record<string, string | null>;
-    Disc?: Record<string, string | null>;
-    Box?: Record<string, string | null>;
-    Screenshot?: Record<string, string | null>;
-    Menu?: Record<string, string | null>;
-    Chapter?: Record<string, string | null>;
-    BoxRear?: Record<string, string | null>;
-    Profile?: Record<string, string | null>;
-  } | null;
+  ImageBlurHashes?: ImageBlurHashes | null;
   SeriesStudio?: string | null;
   ParentThumbItemId?: string | null;
   ParentThumbImageTag?: string | null;
@@ -253,21 +239,7 @@ export interface BaseItemPerson {
   Role?: string | null;
   Type?: PersonKind;
   PrimaryImageTag?: string | null;
-  ImageBlurHashes?: {
-    Primary?: Record<string, string | null>;
-    Art?: Record<string, string | null>;
-    Backdrop?: Record<string, string | null>;
-    Banner?: Record<string, string | null>;
-    Logo?: Record<string, string | null>;
-    Thumb?: Record<string, string | null>;
-    Disc?: Record<string, string | null>;
-    Box?: Record<string, string | null>;
-    Screenshot?: Record<string, string | null>;
-    Menu?: Record<string, string | null>;
-    Chapter?: Record<string, string | null>;
-    BoxRear?: Record<string, string | null>;
-    Profile?: Record<string, string | null>;
-  } | null;
+  ImageBlurHashes?: ImageBlurHashes | null;
 }
 
 export type PersonKind =

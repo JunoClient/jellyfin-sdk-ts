@@ -48,3 +48,7 @@ export interface ImageInfo {
   Width?: number | null;
   Size?: number;
 }
+
+export type ImageBlurHashes = Partial<
+  Record<ImageType, Record<string, string | null>>
+>;

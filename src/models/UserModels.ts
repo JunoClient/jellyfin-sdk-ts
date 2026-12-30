@@ -1,10 +1,10 @@
 import type { SessionInfoDto } from "./SessionModels";
 
 export interface UserDto {
-  Name?: string | null;
-  ServerId?: string | null;
+  Name: string;
+  ServerId: string;
   ServerName?: string | null;
-  Id?: string;
+  Id: string;
   PrimaryImageTag?: string | null;
   HasPassword?: boolean | null;
   HasConfiguredPassword?: boolean | null;
@@ -12,16 +12,22 @@ export interface UserDto {
   EnableAutoLogin?: boolean | null;
   LastLoginDate?: string | null;
   LastActivityDate?: string | null;
-  Configuration?: UserConfiguration | null;
-  Policy?: UserPolicy | null;
+  Configuration: UserConfiguration;
+  Policy: UserPolicy;
   PrimaryImageAspectRatio?: number | null;
 }
 
+export interface UpdateUserParameters {
+  Id: string;
+  Name: string;
+  Configuration?: UserConfiguration;
+}
+
 export interface AuthenticationResult {
-  User?: UserDto | null;
-  SessionInfo?: SessionInfoDto | null;
-  AccessToken?: string | null;
-  ServerId?: string | null;
+  User: UserDto;
+  SessionInfo: SessionInfoDto;
+  AccessToken: string;
+  ServerId: string;
 }
 
 export type ForgotPasswordAction =
@@ -36,14 +42,14 @@ export interface ForgotPasswordPinDto {
 }
 
 export interface ForgotPasswordResult {
-  Action?: ForgotPasswordAction;
-  PinFile?: string | null;
-  PinExpirationDate?: string | null;
+  Action: ForgotPasswordAction;
+  PinFile?: string;
+  PinExpirationDate?: string;
 }
 
 export interface PinRedeemResult {
-  Success?: boolean;
-  UsersReset?: string[];
+  Success: boolean;
+  UsersReset: string[];
 }
 
 export interface UpdateUserPassword {
