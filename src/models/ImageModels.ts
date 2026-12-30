@@ -32,3 +32,19 @@ export interface ImageRequestParameters {
   foregroundLayer?: string;
   imageIndex?: number;
 }
+
+export interface GetUserImageParameters {
+  tag?: string;
+  format?: ImageFormat;
+}
+
+export interface ImageInfo {
+  ImageType?: ImageType;
+  ImageIndex?: number | null;
+  ImageTag?: string | null;
+  Path?: string | null;
+  BlurHash?: string | null;
+  Height?: number | null;
+  Width?: number | null;
+  Size?: number;
+}
