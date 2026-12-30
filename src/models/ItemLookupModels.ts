@@ -96,7 +96,7 @@ export interface BoxSetInfoRemoteSearchQuery {
 export interface ExternalIdInfo {
   Name?: string;
   Key?: string;
-  Type?: ExternalIdMediaType | null;
+  Type?: ExternalIdMediaType;
 }
 
 export type ExternalIdMediaType =

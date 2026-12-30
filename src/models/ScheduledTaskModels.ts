@@ -4,27 +4,27 @@ export type TaskCompletionStatus =
   "Completed" | "Failed" | "Cancelled" | "Aborted";
 
 export interface TaskInfo {
-  Name?: string | null;
-  State?: TaskState;
-  CurrentProgressPercentage?: number | null;
-  Id?: string | null;
-  LastExecutionResult?: TaskResult | null;
-  Triggers?: TaskTriggerInfo[] | null;
-  Description?: string | null;
-  Category?: string | null;
-  IsHidden?: boolean;
-  Key?: string | null;
+  Name?: string;
+  State: TaskState;
+  CurrentProgressPercentage?: number;
+  Id?: string;
+  LastExecutionResult?: TaskResult;
+  Triggers?: TaskTriggerInfo[];
+  Description?: string;
+  Category?: string;
+  IsHidden: boolean;
+  Key?: string;
 }
 
 export interface TaskResult {
-  StartTimeUtc?: string;
-  EndTimeUtc?: string;
-  Status?: TaskCompletionStatus;
-  Name?: string | null;
-  Key?: string | null;
-  Id?: string | null;
-  ErrorMessage?: string | null;
-  LongErrorMessage?: string | null;
+  StartTimeUtc: string;
+  EndTimeUtc: string;
+  Status: TaskCompletionStatus;
+  Name?: string;
+  Key?: string;
+  Id?: string;
+  ErrorMessage?: string;
+  LongErrorMessage?: string;
 }
 
 export type TaskState = "Idle" | "Cancelling" | "Running";

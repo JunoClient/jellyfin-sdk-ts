@@ -3,12 +3,12 @@ export interface QuickConnectDto {
 }
 
 export interface QuickConnectResult {
-  Authenticated?: boolean;
-  Secret?: string;
-  Code?: string;
+  Authenticated: boolean;
+  Secret: string;
+  Code: string;
   DeviceId?: string;
   DeviceName?: string;
   AppName?: string;
   AppVersion?: string;
-  DateAdded?: string;
+  DateAdded: string;
 }

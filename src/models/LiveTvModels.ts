@@ -1,4 +1,4 @@
-import type { NameIdPair } from "./Shared";
+import type { ItemsResponse, NameIdPair } from "./Shared";
 
 import type { ImageType } from "./ImageModels";
 import type {
@@ -13,8 +13,8 @@ import type { NameValuePair } from "./SystemModels";
 export interface ChannelMappingOptionsDto {
   TunerChannels: TunerChannelMapping[];
   ProviderChannels: NameIdPair[];
-  Mappings?: NameValuePair[];
-  ProviderName?: string | null;
+  Mappings: NameValuePair[];
+  ProviderName?: string;
 }
 
 export interface ListingsProviderInfo {
@@ -45,9 +45,9 @@ export interface SetChannelMappingDto {
 }
 
 export interface TunerChannelMapping {
-  Name?: string | null;
+  Name?: string;
   ProviderChannelName?: string | null;
-  ProviderChannelId?: string | null;
+  ProviderChannelId?: string;
   Id?: string | null;
 }
 
@@ -101,24 +101,24 @@ export interface GetProgramsDto {
 }
 
 export interface GuideInfo {
-  StartDate?: string;
-  EndDate?: string;
+  StartDate: string;
+  EndDate: string;
 }
 
 export interface LiveTvInfo {
   Services?: LiveTvServiceInfo[];
-  IsEnabled?: boolean;
+  IsEnabled: boolean;
   EnabledUsers?: string[];
 }
 
 export interface LiveTvServiceInfo {
-  Name?: string | null;
-  HomePageUrl?: string | null;
-  Status?: LiveTvServiceStatus;
-  StatusMessage?: string | null;
-  Version?: string | null;
-  HasUpdateAvailable?: boolean;
-  IsVisible?: boolean;
+  Name?: string;
+  HomePageUrl?: string;
+  Status: LiveTvServiceStatus;
+  StatusMessage?: string;
+  Version?: string;
+  HasUpdateAvailable: boolean;
+  IsVisible: boolean;
   Tuners?: string[] | null;
 }
 
@@ -169,18 +169,14 @@ export interface SeriesTimerInfoDto {
   RecordNewOnly?: boolean;
   Days?: DayOfWeek[] | null;
   DayPattern?: DayPattern | null;
-  ImageTags?: string | null;
+  ImageTags?: Partial<Record<ImageType, string | null>> | null;
   ParentThumbItemId?: string | null;
   ParentThumbImageTag?: string | null;
   ParentPrimaryImageItemId?: string | null;
   ParentPrimaryImageTag?: string | null;
 }
 
-export interface SeriesTimerInfoDtoQueryResult {
-  Items?: SeriesTimerInfoDto[];
-  TotalRecordCount?: number;
-  StartIndex?: number;
-}
+export type SeriesTimerInfoDtoQueryResult = ItemsResponse<SeriesTimerInfoDto>;
 
 export interface TimerInfoDto {
   Id?: string | null;
@@ -213,8 +209,4 @@ export interface TimerInfoDto {
   ProgramInfo?: BaseItemDto | null;
 }
 
-export interface TimerInfoDtoQueryResult {
-  Items?: TimerInfoDto[];
-  TotalRecordCount?: number;
-  StartIndex?: number;
-}
+export type TimerInfoDtoQueryResult = ItemsResponse<TimerInfoDto>;

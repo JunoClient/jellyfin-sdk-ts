@@ -1,26 +1,26 @@
 export interface FontFile {
-  Name?: string | null;
-  Size?: number;
-  DateCreated?: string;
-  DateModified?: string;
+  Name?: string;
+  Size: number;
+  DateCreated: string;
+  DateModified: string;
 }
 
 export interface RemoteSubtitleInfo {
-  ThreeLetterISOLanguageName?: string | null;
+  ThreeLetterISOLanguageName?: string;
   Id?: string | null;
-  ProviderName?: string | null;
+  ProviderName?: string;
   Name?: string | null;
-  Format?: string | null;
+  Format?: string;
   Author?: string | null;
-  Comment?: string | null;
+  Comment?: string;
   DateCreated?: string | null;
-  CommunityRating?: number | null;
+  CommunityRating?: number;
   FrameRate?: number | null;
-  DownloadCount?: number | null;
+  DownloadCount?: number;
   IsHashMatch?: boolean | null;
-  AiTranslated?: boolean | null;
+  AiTranslated?: boolean;
   MachineTranslated?: boolean | null;
-  Forced?: boolean | null;
+  Forced?: boolean;
   HearingImpaired?: boolean | null;
 }
 

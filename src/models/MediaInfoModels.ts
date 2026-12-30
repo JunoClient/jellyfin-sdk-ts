@@ -2,7 +2,7 @@ import type {
   DeviceProfile,
   MediaStreamProtocol,
   SubtitleDeliveryMethod,
-} from "./DevicesModels";
+} from "./DeviceModels";
 
 export interface PlaybackInfoDto {
   UserId?: string | null;
@@ -24,13 +24,13 @@ export interface PlaybackInfoDto {
 }
 
 export interface PlaybackInfoResponse {
-  MediaSources?: MediaSourceInfo[];
-  PlaySessionId?: string | null;
-  ErrorCode?: PlaybackErrorCode | null;
+  MediaSources: MediaSourceInfo[];
+  PlaySessionId?: string;
+  ErrorCode?: PlaybackErrorCode;
 }
 
 export interface LiveStreamResponse {
-  MediaSource?: MediaSourceInfo;
+  MediaSource: MediaSourceInfo;
 }
 
 export interface OpenLiveStreamDto {

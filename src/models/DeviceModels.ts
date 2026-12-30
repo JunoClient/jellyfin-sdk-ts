@@ -1,17 +1,17 @@
 import type { MediaType } from "./ItemsModels";
 
 export interface DeviceInfoDto {
-  Name?: string | null;
-  CustomName?: string | null;
-  AccessToken?: string | null;
-  Id?: string | null;
-  LastUserName?: string | null;
-  AppName?: string | null;
-  AppVersion?: string | null;
-  LastUserId?: string | null;
-  DateLastActivity?: string | null;
+  Name?: string;
+  CustomName?: string;
+  AccessToken?: string;
+  Id?: string;
+  LastUserName?: string;
+  AppName?: string;
+  AppVersion?: string;
+  LastUserId?: string;
+  DateLastActivity?: string;
   Capabilities?: ClientCapabilitiesDto;
-  IconUrl?: string | null;
+  IconUrl?: string;
 }
 
 export interface ClientCapabilitiesDto {

@@ -1,16 +1,16 @@
 export interface ChannelFeatures {
   Name?: string;
-  Id?: string;
-  CanSearch?: boolean;
+  Id: string;
+  CanSearch: boolean;
   MediaTypes?: ChannelMediaType[];
   ContentTypes?: ChannelMediaContentType[];
-  MaxPageSize?: number | null;
-  AutoRefreshLevels?: number | null;
+  MaxPageSize?: number;
+  AutoRefreshLevels?: number;
   DefaultSortFields?: ChannelItemSortField[];
-  SupportsSortOrderToggle?: boolean;
-  SupportsLatestMedia?: boolean;
-  CanFilter?: boolean;
-  SupportsContentDownloading?: boolean;
+  SupportsSortOrderToggle: boolean;
+  SupportsLatestMedia: boolean;
+  CanFilter: boolean;
+  SupportsContentDownloading: boolean;
 }
 
 export type ChannelItemSortField =

@@ -6,11 +6,11 @@ export interface BufferRequestDto {
 }
 
 export interface GroupInfoDto {
-  GroupId?: string;
-  GroupName?: string;
-  State?: GroupStateType;
-  Participants?: string[];
-  LastUpdatedAt?: string;
+  GroupId: string;
+  GroupName: string;
+  State: GroupStateType;
+  Participants: string[];
+  LastUpdatedAt: string;
 }
 
 export type GroupQueueMode = "Queue" | "QueueNext";

@@ -10,6 +10,6 @@ export type ItemsResponse<T> = {
 };
 
 export interface NameIdPair {
-  Name?: string | null;
-  Id?: string | null;
+  Name?: string;
+  Id?: string;
 }

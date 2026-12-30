@@ -2,8 +2,8 @@ import type { NameGuidPair } from "./ItemsModels";
 import type { NameValuePair } from "./SystemModels";
 
 export interface QueryFilters {
-  Genres?: NameGuidPair[] | null;
+  Genres?: NameGuidPair[];
   Tags?: string[] | null;
-  AudioLanguages?: NameValuePair[] | null;
+  AudioLanguages?: NameValuePair[];
   SubtitleLanguages?: NameValuePair[] | null;
 }
