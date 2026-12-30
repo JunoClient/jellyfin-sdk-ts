@@ -4,9 +4,7 @@ A lightweight, promise-based TypeScript client for the Jellyfin API.
 
 ## Compatibility
 
-This SDK targets the Jellyfin 12.1 API.
-
-Full compliance has not yet been achieved. Work is ongoing to reach Jellyfin 12.1 compatibility, and the SDK API may change substantially during this development phase. Currently, data models are provided by the official [`@jellyfin/sdk`](https://www.npmjs.com/package/@jellyfin/sdk) package, rather than being independently maintained in this project.
+This SDK targets the Jellyfin 12.4 API. Full compliance has not yet been achieved. The SDK API may change substantially during this development phase.
 
 ## Install
 
