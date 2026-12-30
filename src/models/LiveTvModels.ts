@@ -1,4 +1,4 @@
-import type { ItemsResponse, NameIdPair } from "./Shared";
+import type { EnumValue, ItemsResponse, NameIdPair } from "./Shared";
 
 import type { ImageType } from "./ImageModels";
 import type {
@@ -122,21 +122,41 @@ export interface LiveTvServiceInfo {
   Tuners?: string[] | null;
 }
 
-export type LiveTvServiceStatus = "Ok" | "Unavailable";
+export const LiveTvServiceStatus = {
+  Ok: "Ok",
+  Unavailable: "Unavailable",
+} as const;
 
-export type DayPattern = "Daily" | "Weekdays" | "Weekends";
+export type LiveTvServiceStatus = EnumValue<typeof LiveTvServiceStatus>;
 
-export type KeepUntil =
-  "UntilDeleted" | "UntilSpaceNeeded" | "UntilWatched" | "UntilDate";
+export const DayPattern = {
+  Daily: "Daily",
+  Weekdays: "Weekdays",
+  Weekends: "Weekends",
+} as const;
 
-export type RecordingStatus =
-  | "New"
-  | "InProgress"
-  | "Completed"
-  | "Cancelled"
-  | "ConflictedOk"
-  | "ConflictedNotOk"
-  | "Error";
+export type DayPattern = EnumValue<typeof DayPattern>;
+
+export const KeepUntil = {
+  UntilDeleted: "UntilDeleted",
+  UntilSpaceNeeded: "UntilSpaceNeeded",
+  UntilWatched: "UntilWatched",
+  UntilDate: "UntilDate",
+} as const;
+
+export type KeepUntil = EnumValue<typeof KeepUntil>;
+
+export const RecordingStatus = {
+  New: "New",
+  InProgress: "InProgress",
+  Completed: "Completed",
+  Cancelled: "Cancelled",
+  ConflictedOk: "ConflictedOk",
+  ConflictedNotOk: "ConflictedNotOk",
+  Error: "Error",
+} as const;
+
+export type RecordingStatus = EnumValue<typeof RecordingStatus>;
 
 export interface SeriesTimerInfoDto {
   Id?: string | null;

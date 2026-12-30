@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 export interface BasePluginConfiguration {}
 
 export interface ConfigurationPageInfo {
@@ -20,12 +22,15 @@ export interface PluginInfo {
   Status: PluginStatus;
 }
 
-export type PluginStatus =
-  | "Active"
-  | "Restart"
-  | "Deleted"
-  | "Superseded"
-  | "Superceded"
-  | "Malfunctioned"
-  | "NotSupported"
-  | "Disabled";
+export const PluginStatus = {
+  Active: "Active",
+  Restart: "Restart",
+  Deleted: "Deleted",
+  Superseded: "Superseded",
+  Superceded: "Superceded",
+  Malfunctioned: "Malfunctioned",
+  NotSupported: "NotSupported",
+  Disabled: "Disabled",
+} as const;
+
+export type PluginStatus = EnumValue<typeof PluginStatus>;

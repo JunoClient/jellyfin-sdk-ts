@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 export interface BufferRequestDto {
   When?: string;
   PositionTicks?: number;
@@ -13,10 +15,33 @@ export interface GroupInfoDto {
   LastUpdatedAt: string;
 }
 
-export type GroupQueueMode = "Queue" | "QueueNext";
-export type GroupRepeatMode = "RepeatOne" | "RepeatAll" | "RepeatNone";
-export type GroupShuffleMode = "Sorted" | "Shuffle";
-export type GroupStateType = "Idle" | "Waiting" | "Paused" | "Playing";
+export const GroupQueueMode = {
+  Queue: "Queue",
+  QueueNext: "QueueNext",
+} as const;
+
+export type GroupQueueMode = EnumValue<typeof GroupQueueMode>;
+export const GroupRepeatMode = {
+  RepeatOne: "RepeatOne",
+  RepeatAll: "RepeatAll",
+  RepeatNone: "RepeatNone",
+} as const;
+
+export type GroupRepeatMode = EnumValue<typeof GroupRepeatMode>;
+export const GroupShuffleMode = {
+  Sorted: "Sorted",
+  Shuffle: "Shuffle",
+} as const;
+
+export type GroupShuffleMode = EnumValue<typeof GroupShuffleMode>;
+export const GroupStateType = {
+  Idle: "Idle",
+  Waiting: "Waiting",
+  Paused: "Paused",
+  Playing: "Playing",
+} as const;
+
+export type GroupStateType = EnumValue<typeof GroupStateType>;
 
 export interface IgnoreWaitRequestDto {
   IgnoreWait?: boolean;

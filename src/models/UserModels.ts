@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 import type { SessionInfoDto } from "./SessionModels";
 
 export interface UserDto {
@@ -30,8 +32,13 @@ export interface AuthenticationResult {
   ServerId: string;
 }
 
-export type ForgotPasswordAction =
-  "ContactAdmin" | "PinCode" | "InNetworkRequired";
+export const ForgotPasswordAction = {
+  ContactAdmin: "ContactAdmin",
+  PinCode: "PinCode",
+  InNetworkRequired: "InNetworkRequired",
+} as const;
+
+export type ForgotPasswordAction = EnumValue<typeof ForgotPasswordAction>;
 
 export interface ForgotPasswordDto {
   EnteredUsername: string;
@@ -139,8 +146,15 @@ export interface UserConfiguration {
   CastReceiverId?: string | null;
 }
 
-export type SubtitlePlaybackMode =
-  "Default" | "Always" | "OnlyForced" | "None" | "Smart";
+export const SubtitlePlaybackMode = {
+  Default: "Default",
+  Always: "Always",
+  OnlyForced: "OnlyForced",
+  None: "None",
+  Smart: "Smart",
+} as const;
+
+export type SubtitlePlaybackMode = EnumValue<typeof SubtitlePlaybackMode>;
 
 export interface AccessSchedule {
   Id?: number;
@@ -150,28 +164,39 @@ export interface AccessSchedule {
   EndHour?: number;
 }
 
-export type DynamicDayOfWeek =
-  | "Sunday"
-  | "Monday"
-  | "Tuesday"
-  | "Wednesday"
-  | "Thursday"
-  | "Friday"
-  | "Saturday"
-  | "Everyday"
-  | "Weekday"
-  | "Weekend";
+export const DynamicDayOfWeek = {
+  Sunday: "Sunday",
+  Monday: "Monday",
+  Tuesday: "Tuesday",
+  Wednesday: "Wednesday",
+  Thursday: "Thursday",
+  Friday: "Friday",
+  Saturday: "Saturday",
+  Everyday: "Everyday",
+  Weekday: "Weekday",
+  Weekend: "Weekend",
+} as const;
 
-export type UnratedItem =
-  | "Movie"
-  | "Trailer"
-  | "Series"
-  | "Music"
-  | "Book"
-  | "LiveTvChannel"
-  | "LiveTvProgram"
-  | "ChannelContent"
-  | "Other";
+export type DynamicDayOfWeek = EnumValue<typeof DynamicDayOfWeek>;
 
-export type SyncPlayUserAccessType =
-  "CreateAndJoinGroups" | "JoinGroups" | "None";
+export const UnratedItem = {
+  Movie: "Movie",
+  Trailer: "Trailer",
+  Series: "Series",
+  Music: "Music",
+  Book: "Book",
+  LiveTvChannel: "LiveTvChannel",
+  LiveTvProgram: "LiveTvProgram",
+  ChannelContent: "ChannelContent",
+  Other: "Other",
+} as const;
+
+export type UnratedItem = EnumValue<typeof UnratedItem>;
+
+export const SyncPlayUserAccessType = {
+  CreateAndJoinGroups: "CreateAndJoinGroups",
+  JoinGroups: "JoinGroups",
+  None: "None",
+} as const;
+
+export type SyncPlayUserAccessType = EnumValue<typeof SyncPlayUserAccessType>;

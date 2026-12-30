@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 import type { ClientCapabilitiesDto, GeneralCommandType } from "./DeviceModels";
 import type { BaseItemDto, MediaType } from "./ItemsModels";
 import type {
@@ -86,56 +88,74 @@ export interface MessageCommand {
   TimeoutMs?: number | null;
 }
 
-export type PlayCommand =
-  "PlayNow" | "PlayNext" | "PlayLast" | "PlayInstantMix" | "PlayShuffle";
+export const PlayCommand = {
+  PlayNow: "PlayNow",
+  PlayNext: "PlayNext",
+  PlayLast: "PlayLast",
+  PlayInstantMix: "PlayInstantMix",
+  PlayShuffle: "PlayShuffle",
+} as const;
 
-export type PlaystateCommand =
-  | "Stop"
-  | "Pause"
-  | "Unpause"
-  | "NextTrack"
-  | "PreviousTrack"
-  | "Seek"
-  | "Rewind"
-  | "FastForward"
-  | "PlayPause";
+export type PlayCommand = EnumValue<typeof PlayCommand>;
 
-export type HardwareAccelerationType =
-  | "none"
-  | "amf"
-  | "qsv"
-  | "nvenc"
-  | "v4l2m2m"
-  | "vaapi"
-  | "videotoolbox"
-  | "rkmpp";
+export const PlaystateCommand = {
+  Stop: "Stop",
+  Pause: "Pause",
+  Unpause: "Unpause",
+  NextTrack: "NextTrack",
+  PreviousTrack: "PreviousTrack",
+  Seek: "Seek",
+  Rewind: "Rewind",
+  FastForward: "FastForward",
+  PlayPause: "PlayPause",
+} as const;
 
-export type TranscodeReason =
-  | "ContainerNotSupported"
-  | "VideoCodecNotSupported"
-  | "AudioCodecNotSupported"
-  | "SubtitleCodecNotSupported"
-  | "AudioIsExternal"
-  | "SecondaryAudioNotSupported"
-  | "VideoProfileNotSupported"
-  | "VideoLevelNotSupported"
-  | "VideoResolutionNotSupported"
-  | "VideoBitDepthNotSupported"
-  | "VideoFramerateNotSupported"
-  | "RefFramesNotSupported"
-  | "AnamorphicVideoNotSupported"
-  | "InterlacedVideoNotSupported"
-  | "AudioChannelsNotSupported"
-  | "AudioProfileNotSupported"
-  | "AudioSampleRateNotSupported"
-  | "AudioBitDepthNotSupported"
-  | "ContainerBitrateExceedsLimit"
-  | "VideoBitrateNotSupported"
-  | "AudioBitrateNotSupported"
-  | "UnknownVideoStreamInfo"
-  | "UnknownAudioStreamInfo"
-  | "DirectPlayError"
-  | "VideoRangeTypeNotSupported"
-  | "VideoCodecTagNotSupported"
-  | "StreamCountExceedsLimit"
-  | "VideoRotationNotSupported";
+export type PlaystateCommand = EnumValue<typeof PlaystateCommand>;
+
+export const HardwareAccelerationType = {
+  None: "none",
+  Amf: "amf",
+  Qsv: "qsv",
+  Nvenc: "nvenc",
+  V4l2m2m: "v4l2m2m",
+  Vaapi: "vaapi",
+  VideoToolbox: "videotoolbox",
+  Rkmpp: "rkmpp",
+} as const;
+
+export type HardwareAccelerationType = EnumValue<
+  typeof HardwareAccelerationType
+>;
+
+export const TranscodeReason = {
+  ContainerNotSupported: "ContainerNotSupported",
+  VideoCodecNotSupported: "VideoCodecNotSupported",
+  AudioCodecNotSupported: "AudioCodecNotSupported",
+  SubtitleCodecNotSupported: "SubtitleCodecNotSupported",
+  AudioIsExternal: "AudioIsExternal",
+  SecondaryAudioNotSupported: "SecondaryAudioNotSupported",
+  VideoProfileNotSupported: "VideoProfileNotSupported",
+  VideoLevelNotSupported: "VideoLevelNotSupported",
+  VideoResolutionNotSupported: "VideoResolutionNotSupported",
+  VideoBitDepthNotSupported: "VideoBitDepthNotSupported",
+  VideoFramerateNotSupported: "VideoFramerateNotSupported",
+  RefFramesNotSupported: "RefFramesNotSupported",
+  AnamorphicVideoNotSupported: "AnamorphicVideoNotSupported",
+  InterlacedVideoNotSupported: "InterlacedVideoNotSupported",
+  AudioChannelsNotSupported: "AudioChannelsNotSupported",
+  AudioProfileNotSupported: "AudioProfileNotSupported",
+  AudioSampleRateNotSupported: "AudioSampleRateNotSupported",
+  AudioBitDepthNotSupported: "AudioBitDepthNotSupported",
+  ContainerBitrateExceedsLimit: "ContainerBitrateExceedsLimit",
+  VideoBitrateNotSupported: "VideoBitrateNotSupported",
+  AudioBitrateNotSupported: "AudioBitrateNotSupported",
+  UnknownVideoStreamInfo: "UnknownVideoStreamInfo",
+  UnknownAudioStreamInfo: "UnknownAudioStreamInfo",
+  DirectPlayError: "DirectPlayError",
+  VideoRangeTypeNotSupported: "VideoRangeTypeNotSupported",
+  VideoCodecTagNotSupported: "VideoCodecTagNotSupported",
+  StreamCountExceedsLimit: "StreamCountExceedsLimit",
+  VideoRotationNotSupported: "VideoRotationNotSupported",
+} as const;
+
+export type TranscodeReason = EnumValue<typeof TranscodeReason>;

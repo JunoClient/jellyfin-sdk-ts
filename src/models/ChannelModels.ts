@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 export interface ChannelFeatures {
   Name?: string;
   Id: string;
@@ -13,23 +15,35 @@ export interface ChannelFeatures {
   SupportsContentDownloading: boolean;
 }
 
-export type ChannelItemSortField =
-  | "Name"
-  | "CommunityRating"
-  | "PremiereDate"
-  | "DateCreated"
-  | "Runtime"
-  | "PlayCount"
-  | "CommunityPlayCount";
+export const ChannelItemSortField = {
+  Name: "Name",
+  CommunityRating: "CommunityRating",
+  PremiereDate: "PremiereDate",
+  DateCreated: "DateCreated",
+  Runtime: "Runtime",
+  PlayCount: "PlayCount",
+  CommunityPlayCount: "CommunityPlayCount",
+} as const;
 
-export type ChannelMediaContentType =
-  | "Clip"
-  | "Podcast"
-  | "Trailer"
-  | "Movie"
-  | "Episode"
-  | "Song"
-  | "MovieExtra"
-  | "TvExtra";
+export type ChannelItemSortField = EnumValue<typeof ChannelItemSortField>;
 
-export type ChannelMediaType = "Audio" | "Video" | "Photo";
+export const ChannelMediaContentType = {
+  Clip: "Clip",
+  Podcast: "Podcast",
+  Trailer: "Trailer",
+  Movie: "Movie",
+  Episode: "Episode",
+  Song: "Song",
+  MovieExtra: "MovieExtra",
+  TvExtra: "TvExtra",
+} as const;
+
+export type ChannelMediaContentType = EnumValue<typeof ChannelMediaContentType>;
+
+export const ChannelMediaType = {
+  Audio: "Audio",
+  Video: "Video",
+  Photo: "Photo",
+} as const;
+
+export type ChannelMediaType = EnumValue<typeof ChannelMediaType>;

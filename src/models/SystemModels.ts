@@ -1,4 +1,4 @@
-import type { ItemsResponse } from "./Shared";
+import type { EnumValue, ItemsResponse } from "./Shared";
 
 export interface SystemStorageDto {
   ProgramDataFolder: FolderStorageDto;
@@ -162,7 +162,12 @@ export interface CastReceiverApplication {
   Name: string;
 }
 
-export type ImageSavingConvention = "Legacy" | "Compatible";
+export const ImageSavingConvention = {
+  Legacy: "Legacy",
+  Compatible: "Compatible",
+} as const;
+
+export type ImageSavingConvention = EnumValue<typeof ImageSavingConvention>;
 
 export interface MetadataOptions {
   ItemType?: string | null;
@@ -190,16 +195,19 @@ export interface PathSubstitution {
   To?: string;
 }
 
-export type ImageResolution =
-  | "MatchSource"
-  | "P144"
-  | "P240"
-  | "P360"
-  | "P480"
-  | "P720"
-  | "P1080"
-  | "P1440"
-  | "P2160";
+export const ImageResolution = {
+  MatchSource: "MatchSource",
+  P144: "P144",
+  P240: "P240",
+  P360: "P360",
+  P480: "P480",
+  P720: "P720",
+  P1080: "P1080",
+  P1440: "P1440",
+  P2160: "P2160",
+} as const;
+
+export type ImageResolution = EnumValue<typeof ImageResolution>;
 
 export interface TrickplayOptions {
   EnableHwAcceleration?: boolean;
@@ -216,10 +224,23 @@ export interface TrickplayOptions {
   ProcessThreads?: number;
 }
 
-export type TrickplayScanBehavior = "Blocking" | "NonBlocking";
+export const TrickplayScanBehavior = {
+  Blocking: "Blocking",
+  NonBlocking: "NonBlocking",
+} as const;
 
-export type ProcessPriorityClass =
-  "Normal" | "Idle" | "High" | "RealTime" | "BelowNormal" | "AboveNormal";
+export type TrickplayScanBehavior = EnumValue<typeof TrickplayScanBehavior>;
+
+export const ProcessPriorityClass = {
+  Normal: "Normal",
+  Idle: "Idle",
+  High: "High",
+  RealTime: "RealTime",
+  BelowNormal: "BelowNormal",
+  AboveNormal: "AboveNormal",
+} as const;
+
+export type ProcessPriorityClass = EnumValue<typeof ProcessPriorityClass>;
 
 export interface ActivityLogEntry {
   Id: number;
@@ -236,14 +257,17 @@ export interface ActivityLogEntry {
 
 export type ActivityLogEntryQueryResult = ItemsResponse<ActivityLogEntry>;
 
-export type ActivityLogSortBy =
-  | "Name"
-  | "Overiew"
-  | "ShortOverview"
-  | "Type"
-  | "DateCreated"
-  | "Username"
-  | "LogSeverity";
+export const ActivityLogSortBy = {
+  Name: "Name",
+  Overiew: "Overiew",
+  ShortOverview: "ShortOverview",
+  Type: "Type",
+  DateCreated: "DateCreated",
+  Username: "Username",
+  LogSeverity: "LogSeverity",
+} as const;
+
+export type ActivityLogSortBy = EnumValue<typeof ActivityLogSortBy>;
 
 export interface ClientLogDocumentResponseDto {
   FileName?: string;
@@ -254,8 +278,17 @@ export interface EndPointInfo {
   IsInNetwork?: boolean;
 }
 
-export type LogLevel =
-  "Trace" | "Debug" | "Information" | "Warning" | "Error" | "Critical" | "None";
+export const LogLevel = {
+  Trace: "Trace",
+  Debug: "Debug",
+  Information: "Information",
+  Warning: "Warning",
+  Error: "Error",
+  Critical: "Critical",
+  None: "None",
+} as const;
+
+export type LogLevel = EnumValue<typeof LogLevel>;
 
 export interface UtcTimeResponse {
   RequestReceptionTime: string;

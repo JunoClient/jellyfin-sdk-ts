@@ -1,7 +1,15 @@
+import type { EnumValue } from "./Shared";
+
 import type { DayOfWeek } from "./ItemsModels";
 
-export type TaskCompletionStatus =
-  "Completed" | "Failed" | "Cancelled" | "Aborted";
+export const TaskCompletionStatus = {
+  Completed: "Completed",
+  Failed: "Failed",
+  Cancelled: "Cancelled",
+  Aborted: "Aborted",
+} as const;
+
+export type TaskCompletionStatus = EnumValue<typeof TaskCompletionStatus>;
 
 export interface TaskInfo {
   Name?: string;
@@ -27,7 +35,13 @@ export interface TaskResult {
   LongErrorMessage?: string;
 }
 
-export type TaskState = "Idle" | "Cancelling" | "Running";
+export const TaskState = {
+  Idle: "Idle",
+  Cancelling: "Cancelling",
+  Running: "Running",
+} as const;
+
+export type TaskState = EnumValue<typeof TaskState>;
 
 export interface TaskTriggerInfo {
   Type?: TaskTriggerInfoType;
@@ -37,5 +51,11 @@ export interface TaskTriggerInfo {
   MaxRuntimeTicks?: number | null;
 }
 
-export type TaskTriggerInfoType =
-  "DailyTrigger" | "WeeklyTrigger" | "IntervalTrigger" | "StartupTrigger";
+export const TaskTriggerInfoType = {
+  DailyTrigger: "DailyTrigger",
+  WeeklyTrigger: "WeeklyTrigger",
+  IntervalTrigger: "IntervalTrigger",
+  StartupTrigger: "StartupTrigger",
+} as const;
+
+export type TaskTriggerInfoType = EnumValue<typeof TaskTriggerInfoType>;

@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 export interface DefaultDirectoryBrowserInfoDto {
   Path?: string;
 }
@@ -14,5 +16,11 @@ export interface ValidatePathDto {
   IsFile?: boolean | null;
 }
 
-export type FileSystemEntryType =
-  "File" | "Directory" | "NetworkComputer" | "NetworkShare";
+export const FileSystemEntryType = {
+  File: "File",
+  Directory: "Directory",
+  NetworkComputer: "NetworkComputer",
+  NetworkShare: "NetworkShare",
+} as const;
+
+export type FileSystemEntryType = EnumValue<typeof FileSystemEntryType>;

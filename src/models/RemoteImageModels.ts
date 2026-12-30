@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 import type { ImageType } from "./ImageModels";
 
 export interface ImageProviderInfo {
@@ -5,7 +7,12 @@ export interface ImageProviderInfo {
   SupportedImages?: Array<ImageType>;
 }
 
-export type RatingType = "Score" | "Likes";
+export const RatingType = {
+  Score: "Score",
+  Likes: "Likes",
+} as const;
+
+export type RatingType = EnumValue<typeof RatingType>;
 
 export interface RemoteImageInfo {
   ProviderName?: string;

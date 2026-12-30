@@ -1,4 +1,4 @@
-import type { ItemsResponse } from "./Shared";
+import type { EnumValue, ItemsResponse } from "./Shared";
 
 export interface MediaSegmentDto {
   Id: string;
@@ -10,5 +10,13 @@ export interface MediaSegmentDto {
 
 export type MediaSegmentDtoQueryResult = ItemsResponse<MediaSegmentDto>;
 
-export type MediaSegmentType =
-  "Unknown" | "Commercial" | "Preview" | "Recap" | "Outro" | "Intro";
+export const MediaSegmentType = {
+  Unknown: "Unknown",
+  Commercial: "Commercial",
+  Preview: "Preview",
+  Recap: "Recap",
+  Outro: "Outro",
+  Intro: "Intro",
+} as const;
+
+export type MediaSegmentType = EnumValue<typeof MediaSegmentType>;

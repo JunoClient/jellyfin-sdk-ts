@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 import type { MediaType } from "./ItemsModels";
 
 export interface DeviceInfoDto {
@@ -24,50 +26,53 @@ export interface ClientCapabilitiesDto {
   IconUrl?: string | null;
 }
 
-export type GeneralCommandType =
-  | "MoveUp"
-  | "MoveDown"
-  | "MoveLeft"
-  | "MoveRight"
-  | "PageUp"
-  | "PageDown"
-  | "PreviousLetter"
-  | "NextLetter"
-  | "ToggleOsd"
-  | "ToggleContextMenu"
-  | "Select"
-  | "Back"
-  | "TakeScreenshot"
-  | "SendKey"
-  | "SendString"
-  | "GoHome"
-  | "GoToSettings"
-  | "VolumeUp"
-  | "VolumeDown"
-  | "Mute"
-  | "Unmute"
-  | "ToggleMute"
-  | "SetVolume"
-  | "SetAudioStreamIndex"
-  | "SetSubtitleStreamIndex"
-  | "ToggleFullscreen"
-  | "DisplayContent"
-  | "GoToSearch"
-  | "DisplayMessage"
-  | "SetRepeatMode"
-  | "ChannelUp"
-  | "ChannelDown"
-  | "Guide"
-  | "ToggleStats"
-  | "PlayMediaSource"
-  | "PlayTrailers"
-  | "SetShuffleQueue"
-  | "PlayState"
-  | "PlayNext"
-  | "ToggleOsdMenu"
-  | "Play"
-  | "SetMaxStreamingBitrate"
-  | "SetPlaybackOrder";
+export const GeneralCommandType = {
+  MoveUp: "MoveUp",
+  MoveDown: "MoveDown",
+  MoveLeft: "MoveLeft",
+  MoveRight: "MoveRight",
+  PageUp: "PageUp",
+  PageDown: "PageDown",
+  PreviousLetter: "PreviousLetter",
+  NextLetter: "NextLetter",
+  ToggleOsd: "ToggleOsd",
+  ToggleContextMenu: "ToggleContextMenu",
+  Select: "Select",
+  Back: "Back",
+  TakeScreenshot: "TakeScreenshot",
+  SendKey: "SendKey",
+  SendString: "SendString",
+  GoHome: "GoHome",
+  GoToSettings: "GoToSettings",
+  VolumeUp: "VolumeUp",
+  VolumeDown: "VolumeDown",
+  Mute: "Mute",
+  Unmute: "Unmute",
+  ToggleMute: "ToggleMute",
+  SetVolume: "SetVolume",
+  SetAudioStreamIndex: "SetAudioStreamIndex",
+  SetSubtitleStreamIndex: "SetSubtitleStreamIndex",
+  ToggleFullscreen: "ToggleFullscreen",
+  DisplayContent: "DisplayContent",
+  GoToSearch: "GoToSearch",
+  DisplayMessage: "DisplayMessage",
+  SetRepeatMode: "SetRepeatMode",
+  ChannelUp: "ChannelUp",
+  ChannelDown: "ChannelDown",
+  Guide: "Guide",
+  ToggleStats: "ToggleStats",
+  PlayMediaSource: "PlayMediaSource",
+  PlayTrailers: "PlayTrailers",
+  SetShuffleQueue: "SetShuffleQueue",
+  PlayState: "PlayState",
+  PlayNext: "PlayNext",
+  ToggleOsdMenu: "ToggleOsdMenu",
+  Play: "Play",
+  SetMaxStreamingBitrate: "SetMaxStreamingBitrate",
+  SetPlaybackOrder: "SetPlaybackOrder",
+} as const;
+
+export type GeneralCommandType = EnumValue<typeof GeneralCommandType>;
 
 export interface DeviceProfile {
   Name?: string | null;
@@ -90,8 +95,15 @@ export interface DirectPlayProfile {
   Type?: DlnaProfileType;
 }
 
-export type DlnaProfileType =
-  "Audio" | "Video" | "Photo" | "Subtitle" | "Lyric";
+export const DlnaProfileType = {
+  Audio: "Audio",
+  Video: "Video",
+  Photo: "Photo",
+  Subtitle: "Subtitle",
+  Lyric: "Lyric",
+} as const;
+
+export type DlnaProfileType = EnumValue<typeof DlnaProfileType>;
 
 export interface TranscodingProfile {
   Container?: string;
@@ -113,11 +125,26 @@ export interface TranscodingProfile {
   EnableAudioVbrEncoding?: boolean;
 }
 
-export type MediaStreamProtocol = "http" | "hls";
+export const MediaStreamProtocol = {
+  Http: "http",
+  Hls: "hls",
+} as const;
 
-export type TranscodeSeekInfo = "Auto" | "Bytes";
+export type MediaStreamProtocol = EnumValue<typeof MediaStreamProtocol>;
 
-export type EncodingContext = "Streaming" | "Static";
+export const TranscodeSeekInfo = {
+  Auto: "Auto",
+  Bytes: "Bytes",
+} as const;
+
+export type TranscodeSeekInfo = EnumValue<typeof TranscodeSeekInfo>;
+
+export const EncodingContext = {
+  Streaming: "Streaming",
+  Static: "Static",
+} as const;
+
+export type EncodingContext = EnumValue<typeof EncodingContext>;
 
 export interface ProfileCondition {
   Condition?: ProfileConditionType;
@@ -126,36 +153,46 @@ export interface ProfileCondition {
   IsRequired?: boolean;
 }
 
-export type ProfileConditionType =
-  "Equals" | "NotEquals" | "LessThanEqual" | "GreaterThanEqual" | "EqualsAny";
+export const ProfileConditionType = {
+  Equals: "Equals",
+  NotEquals: "NotEquals",
+  LessThanEqual: "LessThanEqual",
+  GreaterThanEqual: "GreaterThanEqual",
+  EqualsAny: "EqualsAny",
+} as const;
 
-export type ProfileConditionValue =
-  | "AudioChannels"
-  | "AudioBitrate"
-  | "AudioProfile"
-  | "Width"
-  | "Height"
-  | "Has64BitOffsets"
-  | "PacketLength"
-  | "VideoBitDepth"
-  | "VideoBitrate"
-  | "VideoFramerate"
-  | "VideoLevel"
-  | "VideoProfile"
-  | "VideoTimestamp"
-  | "IsAnamorphic"
-  | "RefFrames"
-  | "NumAudioStreams"
-  | "NumVideoStreams"
-  | "IsSecondaryAudio"
-  | "VideoCodecTag"
-  | "IsAvc"
-  | "IsInterlaced"
-  | "AudioSampleRate"
-  | "AudioBitDepth"
-  | "VideoRangeType"
-  | "NumStreams"
-  | "VideoRotation";
+export type ProfileConditionType = EnumValue<typeof ProfileConditionType>;
+
+export const ProfileConditionValue = {
+  AudioChannels: "AudioChannels",
+  AudioBitrate: "AudioBitrate",
+  AudioProfile: "AudioProfile",
+  Width: "Width",
+  Height: "Height",
+  Has64BitOffsets: "Has64BitOffsets",
+  PacketLength: "PacketLength",
+  VideoBitDepth: "VideoBitDepth",
+  VideoBitrate: "VideoBitrate",
+  VideoFramerate: "VideoFramerate",
+  VideoLevel: "VideoLevel",
+  VideoProfile: "VideoProfile",
+  VideoTimestamp: "VideoTimestamp",
+  IsAnamorphic: "IsAnamorphic",
+  RefFrames: "RefFrames",
+  NumAudioStreams: "NumAudioStreams",
+  NumVideoStreams: "NumVideoStreams",
+  IsSecondaryAudio: "IsSecondaryAudio",
+  VideoCodecTag: "VideoCodecTag",
+  IsAvc: "IsAvc",
+  IsInterlaced: "IsInterlaced",
+  AudioSampleRate: "AudioSampleRate",
+  AudioBitDepth: "AudioBitDepth",
+  VideoRangeType: "VideoRangeType",
+  NumStreams: "NumStreams",
+  VideoRotation: "VideoRotation",
+} as const;
+
+export type ProfileConditionValue = EnumValue<typeof ProfileConditionValue>;
 
 export interface ContainerProfile {
   Type?: DlnaProfileType;
@@ -173,7 +210,13 @@ export interface CodecProfile {
   SubContainer?: string | null;
 }
 
-export type CodecType = "Video" | "VideoAudio" | "Audio";
+export const CodecType = {
+  Video: "Video",
+  VideoAudio: "VideoAudio",
+  Audio: "Audio",
+} as const;
+
+export type CodecType = EnumValue<typeof CodecType>;
 
 export interface SubtitleProfile {
   Format?: string | null;
@@ -183,8 +226,15 @@ export interface SubtitleProfile {
   Container?: string | null;
 }
 
-export type SubtitleDeliveryMethod =
-  "Encode" | "Embed" | "External" | "Hls" | "Drop";
+export const SubtitleDeliveryMethod = {
+  Encode: "Encode",
+  Embed: "Embed",
+  External: "External",
+  Hls: "Hls",
+  Drop: "Drop",
+} as const;
+
+export type SubtitleDeliveryMethod = EnumValue<typeof SubtitleDeliveryMethod>;
 
 export interface DeviceOptionsDto {
   Id?: number;
