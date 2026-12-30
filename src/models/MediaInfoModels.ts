@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 import type {
   DeviceProfile,
   MediaStreamProtocol,
@@ -98,21 +100,51 @@ export interface MediaSourceInfo {
   HasSegments?: boolean;
 }
 
-export type MediaProtocol =
-  "File" | "Http" | "Rtmp" | "Rtsp" | "Udp" | "Rtp" | "Ftp";
+export const MediaProtocol = {
+  File: "File",
+  Http: "Http",
+  Rtmp: "Rtmp",
+  Rtsp: "Rtsp",
+  Udp: "Udp",
+  Rtp: "Rtp",
+  Ftp: "Ftp",
+} as const;
 
-export type MediaSourceType = "Default" | "Grouping" | "Placeholder";
+export type MediaProtocol = EnumValue<typeof MediaProtocol>;
 
-export type VideoType = "VideoFile" | "Iso" | "Dvd" | "BluRay";
+export const MediaSourceType = {
+  Default: "Default",
+  Grouping: "Grouping",
+  Placeholder: "Placeholder",
+} as const;
 
-export type IsoType = "Dvd" | "BluRay";
+export type MediaSourceType = EnumValue<typeof MediaSourceType>;
 
-export type Video3DFormat =
-  | "HalfSideBySide"
-  | "FullSideBySide"
-  | "FullTopAndBottom"
-  | "HalfTopAndBottom"
-  | "MVC";
+export const VideoType = {
+  VideoFile: "VideoFile",
+  Iso: "Iso",
+  Dvd: "Dvd",
+  BluRay: "BluRay",
+} as const;
+
+export type VideoType = EnumValue<typeof VideoType>;
+
+export const IsoType = {
+  Dvd: "Dvd",
+  BluRay: "BluRay",
+} as const;
+
+export type IsoType = EnumValue<typeof IsoType>;
+
+export const Video3DFormat = {
+  HalfSideBySide: "HalfSideBySide",
+  FullSideBySide: "FullSideBySide",
+  FullTopAndBottom: "FullTopAndBottom",
+  HalfTopAndBottom: "HalfTopAndBottom",
+  MVC: "MVC",
+} as const;
+
+export type Video3DFormat = EnumValue<typeof Video3DFormat>;
 
 export interface MediaStream {
   Codec?: string | null;
@@ -184,27 +216,50 @@ export interface MediaStream {
   IsAnamorphic?: boolean | null;
 }
 
-export type VideoRange = "Unknown" | "SDR" | "HDR";
+export const VideoRange = {
+  Unknown: "Unknown",
+  SDR: "SDR",
+  HDR: "HDR",
+} as const;
 
-export type VideoRangeType =
-  | "Unknown"
-  | "SDR"
-  | "HDR10"
-  | "HLG"
-  | "DOVI"
-  | "DOVIWithHDR10"
-  | "DOVIWithHLG"
-  | "DOVIWithSDR"
-  | "DOVIWithEL"
-  | "DOVIWithHDR10Plus"
-  | "DOVIWithELHDR10Plus"
-  | "DOVIInvalid"
-  | "HDR10Plus";
+export type VideoRange = EnumValue<typeof VideoRange>;
 
-export type AudioSpatialFormat = "None" | "DolbyAtmos" | "DTSX";
+export const VideoRangeType = {
+  Unknown: "Unknown",
+  SDR: "SDR",
+  HDR10: "HDR10",
+  HLG: "HLG",
+  DOVI: "DOVI",
+  DOVIWithHDR10: "DOVIWithHDR10",
+  DOVIWithHLG: "DOVIWithHLG",
+  DOVIWithSDR: "DOVIWithSDR",
+  DOVIWithEL: "DOVIWithEL",
+  DOVIWithHDR10Plus: "DOVIWithHDR10Plus",
+  DOVIWithELHDR10Plus: "DOVIWithELHDR10Plus",
+  DOVIInvalid: "DOVIInvalid",
+  HDR10Plus: "HDR10Plus",
+} as const;
 
-export type MediaStreamType =
-  "Audio" | "Video" | "Subtitle" | "EmbeddedImage" | "Data" | "Lyric";
+export type VideoRangeType = EnumValue<typeof VideoRangeType>;
+
+export const AudioSpatialFormat = {
+  None: "None",
+  DolbyAtmos: "DolbyAtmos",
+  DTSX: "DTSX",
+} as const;
+
+export type AudioSpatialFormat = EnumValue<typeof AudioSpatialFormat>;
+
+export const MediaStreamType = {
+  Audio: "Audio",
+  Video: "Video",
+  Subtitle: "Subtitle",
+  EmbeddedImage: "EmbeddedImage",
+  Data: "Data",
+  Lyric: "Lyric",
+} as const;
+
+export type MediaStreamType = EnumValue<typeof MediaStreamType>;
 
 export interface MediaAttachment {
   Codec?: string | null;
@@ -216,7 +271,20 @@ export interface MediaAttachment {
   DeliveryUrl?: string | null;
 }
 
-export type TransportStreamTimestamp = "None" | "Zero" | "Valid";
+export const TransportStreamTimestamp = {
+  None: "None",
+  Zero: "Zero",
+  Valid: "Valid",
+} as const;
 
-export type PlaybackErrorCode =
-  "NotAllowed" | "NoCompatibleStream" | "RateLimitExceeded";
+export type TransportStreamTimestamp = EnumValue<
+  typeof TransportStreamTimestamp
+>;
+
+export const PlaybackErrorCode = {
+  NotAllowed: "NotAllowed",
+  NoCompatibleStream: "NoCompatibleStream",
+  RateLimitExceeded: "RateLimitExceeded",
+} as const;
+
+export type PlaybackErrorCode = EnumValue<typeof PlaybackErrorCode>;

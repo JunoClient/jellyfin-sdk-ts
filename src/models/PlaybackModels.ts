@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 import type { BaseItemDto } from "./ItemsModels";
 
 export interface PlaybackProgressInfo {
@@ -62,11 +64,28 @@ export interface PlaybackStopInfo {
   NowPlayingQueue?: QueueItem[] | null;
 }
 
-export type PlayMethod = "Transcode" | "DirectStream" | "DirectPlay";
+export const PlayMethod = {
+  Transcode: "Transcode",
+  DirectStream: "DirectStream",
+  DirectPlay: "DirectPlay",
+} as const;
 
-export type RepeatMode = "RepeatNone" | "RepeatAll" | "RepeatOne";
+export type PlayMethod = EnumValue<typeof PlayMethod>;
 
-export type PlaybackOrder = "Default" | "Shuffle";
+export const RepeatMode = {
+  RepeatNone: "RepeatNone",
+  RepeatAll: "RepeatAll",
+  RepeatOne: "RepeatOne",
+} as const;
+
+export type RepeatMode = EnumValue<typeof RepeatMode>;
+
+export const PlaybackOrder = {
+  Default: "Default",
+  Shuffle: "Shuffle",
+} as const;
+
+export type PlaybackOrder = EnumValue<typeof PlaybackOrder>;
 
 export interface QueueItem {
   Id?: string;

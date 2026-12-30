@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 import type { SortOrder } from "./ItemsModels";
 
 export interface DisplayPreferencesDto {
@@ -17,4 +19,9 @@ export interface DisplayPreferencesDto {
   Client?: string | null;
 }
 
-export type ScrollDirection = "Horizontal" | "Vertical";
+export const ScrollDirection = {
+  Horizontal: "Horizontal",
+  Vertical: "Vertical",
+} as const;
+
+export type ScrollDirection = EnumValue<typeof ScrollDirection>;

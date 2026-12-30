@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 import type {
   CountryInfo,
   CultureDto,
@@ -99,21 +101,24 @@ export interface ExternalIdInfo {
   Type?: ExternalIdMediaType;
 }
 
-export type ExternalIdMediaType =
-  | "Album"
-  | "AlbumArtist"
-  | "Artist"
-  | "BoxSet"
-  | "Episode"
-  | "Movie"
-  | "OtherArtist"
-  | "Person"
-  | "ReleaseGroup"
-  | "Season"
-  | "Series"
-  | "Track"
-  | "Book"
-  | "Recording";
+export const ExternalIdMediaType = {
+  Album: "Album",
+  AlbumArtist: "AlbumArtist",
+  Artist: "Artist",
+  BoxSet: "BoxSet",
+  Episode: "Episode",
+  Movie: "Movie",
+  OtherArtist: "OtherArtist",
+  Person: "Person",
+  ReleaseGroup: "ReleaseGroup",
+  Season: "Season",
+  Series: "Series",
+  Track: "Track",
+  Book: "Book",
+  Recording: "Recording",
+} as const;
+
+export type ExternalIdMediaType = EnumValue<typeof ExternalIdMediaType>;
 
 export interface MovieInfo {
   Name?: string | null;

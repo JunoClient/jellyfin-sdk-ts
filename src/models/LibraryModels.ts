@@ -1,4 +1,4 @@
-import type { ItemsResponse } from "./Shared";
+import type { EnumValue, ItemsResponse } from "./Shared";
 
 import type { ImageType } from "./ImageModels";
 import type { BaseItemDto, ItemFields } from "./ItemsModels";
@@ -51,8 +51,14 @@ export interface MediaUpdateInfoPathDto {
   UpdateType?: string | null;
 }
 
-export type MetadataRefreshMode =
-  "None" | "ValidationOnly" | "Default" | "FullRefresh";
+export const MetadataRefreshMode = {
+  None: "None",
+  ValidationOnly: "ValidationOnly",
+  Default: "Default",
+  FullRefresh: "FullRefresh",
+} as const;
+
+export type MetadataRefreshMode = EnumValue<typeof MetadataRefreshMode>;
 
 export interface GetSimilarItemsParameters {
   excludeArtistIds?: string[];

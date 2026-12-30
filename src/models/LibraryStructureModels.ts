@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 import type { ImageType } from "./ImageModels";
 
 export const RefreshStatus = {
@@ -6,7 +8,7 @@ export const RefreshStatus = {
   Cancelling: "Cancelling",
 } as const;
 
-export type RefreshStatus = (typeof RefreshStatus)[keyof typeof RefreshStatus];
+export type RefreshStatus = EnumValue<typeof RefreshStatus>;
 
 export interface VirtualFolderInfo {
   Name?: string;
@@ -19,15 +21,18 @@ export interface VirtualFolderInfo {
   RefreshStatus?: string;
 }
 
-export type CollectionTypeOptions =
-  | "movies"
-  | "tvshows"
-  | "music"
-  | "musicvideos"
-  | "homevideos"
-  | "boxsets"
-  | "books"
-  | "mixed";
+export const CollectionTypeOptions = {
+  Movies: "movies",
+  TvShows: "tvshows",
+  Music: "music",
+  MusicVideos: "musicvideos",
+  HomeVideos: "homevideos",
+  BoxSets: "boxsets",
+  Books: "books",
+  Mixed: "mixed",
+} as const;
+
+export type CollectionTypeOptions = EnumValue<typeof CollectionTypeOptions>;
 
 export interface LibraryOptions {
   Enabled?: boolean;
@@ -78,8 +83,14 @@ export interface MediaPathInfo {
   Path?: string;
 }
 
-export type EmbeddedSubtitleOptions =
-  "AllowAll" | "AllowText" | "AllowImage" | "AllowNone";
+export const EmbeddedSubtitleOptions = {
+  AllowAll: "AllowAll",
+  AllowText: "AllowText",
+  AllowImage: "AllowImage",
+  AllowNone: "AllowNone",
+} as const;
+
+export type EmbeddedSubtitleOptions = EnumValue<typeof EmbeddedSubtitleOptions>;
 
 export interface TypeOptions {
   Type?: string | null;

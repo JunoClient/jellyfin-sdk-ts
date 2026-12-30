@@ -1,19 +1,33 @@
-export type ImageType =
-  | "Primary"
-  | "Art"
-  | "Backdrop"
-  | "Banner"
-  | "Logo"
-  | "Thumb"
-  | "Disc"
-  | "Box"
-  | "Screenshot"
-  | "Menu"
-  | "Chapter"
-  | "BoxRear"
-  | "Profile";
+import type { EnumValue } from "./Shared";
 
-export type ImageFormat = "Bmp" | "Gif" | "Jpg" | "Png" | "Webp" | "Svg";
+export const ImageType = {
+  Primary: "Primary",
+  Art: "Art",
+  Backdrop: "Backdrop",
+  Banner: "Banner",
+  Logo: "Logo",
+  Thumb: "Thumb",
+  Disc: "Disc",
+  Box: "Box",
+  Screenshot: "Screenshot",
+  Menu: "Menu",
+  Chapter: "Chapter",
+  BoxRear: "BoxRear",
+  Profile: "Profile",
+} as const;
+
+export type ImageType = EnumValue<typeof ImageType>;
+
+export const ImageFormat = {
+  Bmp: "Bmp",
+  Gif: "Gif",
+  Jpg: "Jpg",
+  Png: "Png",
+  Webp: "Webp",
+  Svg: "Svg",
+} as const;
+
+export type ImageFormat = EnumValue<typeof ImageFormat>;
 
 export interface ImageRequestParameters {
   maxWidth?: number;

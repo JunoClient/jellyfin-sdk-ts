@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 import type { ImageBlurHashes, ImageType } from "./ImageModels";
 import type {
   IsoType,
@@ -166,72 +168,91 @@ export interface BaseItemDto {
   OriginalLanguage?: string | null;
 }
 
-export type MediaType = "Unknown" | "Video" | "Audio" | "Photo" | "Book";
+export const MediaType = {
+  Unknown: "Unknown",
+  Video: "Video",
+  Audio: "Audio",
+  Photo: "Photo",
+  Book: "Book",
+} as const;
 
-export type ExtraType =
-  | "Unknown"
-  | "Clip"
-  | "Trailer"
-  | "BehindTheScenes"
-  | "DeletedScene"
-  | "Interview"
-  | "Scene"
-  | "Sample"
-  | "ThemeSong"
-  | "ThemeVideo"
-  | "Featurette"
-  | "Short";
+export type MediaType = EnumValue<typeof MediaType>;
+
+export const ExtraType = {
+  Unknown: "Unknown",
+  Clip: "Clip",
+  Trailer: "Trailer",
+  BehindTheScenes: "BehindTheScenes",
+  DeletedScene: "DeletedScene",
+  Interview: "Interview",
+  Scene: "Scene",
+  Sample: "Sample",
+  ThemeSong: "ThemeSong",
+  ThemeVideo: "ThemeVideo",
+  Featurette: "Featurette",
+  Short: "Short",
+} as const;
+
+export type ExtraType = EnumValue<typeof ExtraType>;
 
 export interface ExternalUrl {
   Name?: string | null;
   Url?: string | null;
 }
 
-export type PlayAccess = "Full" | "None";
+export const PlayAccess = {
+  Full: "Full",
+  None: "None",
+} as const;
+
+export type PlayAccess = EnumValue<typeof PlayAccess>;
 
 export interface MediaUrl {
   Url?: string | null;
   Name?: string | null;
 }
 
-export type BaseItemKind =
-  | "AggregateFolder"
-  | "Audio"
-  | "AudioBook"
-  | "BasePluginFolder"
-  | "Book"
-  | "BoxSet"
-  | "Channel"
-  | "ChannelFolderItem"
-  | "CollectionFolder"
-  | "Episode"
-  | "Folder"
-  | "Genre"
-  | "ManualPlaylistsFolder"
-  | "Movie"
-  | "LiveTvChannel"
-  | "LiveTvProgram"
-  | "MusicAlbum"
-  | "MusicArtist"
-  | "MusicGenre"
-  | "MusicVideo"
-  | "Person"
-  | "Photo"
-  | "PhotoAlbum"
-  | "Playlist"
-  | "PlaylistsFolder"
-  | "Program"
-  | "Recording"
-  | "Season"
-  | "Series"
-  | "Studio"
-  | "Trailer"
-  | "TvChannel"
-  | "TvProgram"
-  | "UserRootFolder"
-  | "UserView"
-  | "Video"
-  | "Year";
+export const BaseItemKind = {
+  AggregateFolder: "AggregateFolder",
+  Audio: "Audio",
+  AudioBook: "AudioBook",
+  BasePluginFolder: "BasePluginFolder",
+  Book: "Book",
+  BoxSet: "BoxSet",
+  Channel: "Channel",
+  ChannelFolderItem: "ChannelFolderItem",
+  CollectionFolder: "CollectionFolder",
+  Episode: "Episode",
+  Folder: "Folder",
+  Genre: "Genre",
+  ManualPlaylistsFolder: "ManualPlaylistsFolder",
+  Movie: "Movie",
+  LiveTvChannel: "LiveTvChannel",
+  LiveTvProgram: "LiveTvProgram",
+  MusicAlbum: "MusicAlbum",
+  MusicArtist: "MusicArtist",
+  MusicGenre: "MusicGenre",
+  MusicVideo: "MusicVideo",
+  Person: "Person",
+  Photo: "Photo",
+  PhotoAlbum: "PhotoAlbum",
+  Playlist: "Playlist",
+  PlaylistsFolder: "PlaylistsFolder",
+  Program: "Program",
+  Recording: "Recording",
+  Season: "Season",
+  Series: "Series",
+  Studio: "Studio",
+  Trailer: "Trailer",
+  TvChannel: "TvChannel",
+  TvProgram: "TvProgram",
+  UserRootFolder: "UserRootFolder",
+  UserView: "UserView",
+  Video: "Video",
+  Year: "Year",
+} as const;
+
+export type BaseItemKind = EnumValue<typeof BaseItemKind>;
 
 export interface BaseItemPerson {
   Name?: string | null;
@@ -242,62 +263,71 @@ export interface BaseItemPerson {
   ImageBlurHashes?: ImageBlurHashes | null;
 }
 
-export type PersonKind =
-  | "Unknown"
-  | "Actor"
-  | "Director"
-  | "Composer"
-  | "Writer"
-  | "GuestStar"
-  | "Producer"
-  | "Conductor"
-  | "Lyricist"
-  | "Arranger"
-  | "Engineer"
-  | "Mixer"
-  | "Remixer"
-  | "Creator"
-  | "Artist"
-  | "AlbumArtist"
-  | "Author"
-  | "Illustrator"
-  | "Penciller"
-  | "Inker"
-  | "Colorist"
-  | "Letterer"
-  | "CoverArtist"
-  | "Editor"
-  | "Translator"
-  | "Narrator";
+export const PersonKind = {
+  Unknown: "Unknown",
+  Actor: "Actor",
+  Director: "Director",
+  Composer: "Composer",
+  Writer: "Writer",
+  GuestStar: "GuestStar",
+  Producer: "Producer",
+  Conductor: "Conductor",
+  Lyricist: "Lyricist",
+  Arranger: "Arranger",
+  Engineer: "Engineer",
+  Mixer: "Mixer",
+  Remixer: "Remixer",
+  Creator: "Creator",
+  Artist: "Artist",
+  AlbumArtist: "AlbumArtist",
+  Author: "Author",
+  Illustrator: "Illustrator",
+  Penciller: "Penciller",
+  Inker: "Inker",
+  Colorist: "Colorist",
+  Letterer: "Letterer",
+  CoverArtist: "CoverArtist",
+  Editor: "Editor",
+  Translator: "Translator",
+  Narrator: "Narrator",
+} as const;
+
+export type PersonKind = EnumValue<typeof PersonKind>;
 
 export interface NameGuidPair {
   Name?: string | null;
   Id?: string;
 }
 
-export type DayOfWeek =
-  | "Sunday"
-  | "Monday"
-  | "Tuesday"
-  | "Wednesday"
-  | "Thursday"
-  | "Friday"
-  | "Saturday";
+export const DayOfWeek = {
+  Sunday: "Sunday",
+  Monday: "Monday",
+  Tuesday: "Tuesday",
+  Wednesday: "Wednesday",
+  Thursday: "Thursday",
+  Friday: "Friday",
+  Saturday: "Saturday",
+} as const;
 
-export type CollectionType =
-  | "unknown"
-  | "movies"
-  | "tvshows"
-  | "music"
-  | "musicvideos"
-  | "trailers"
-  | "homevideos"
-  | "boxsets"
-  | "books"
-  | "photos"
-  | "livetv"
-  | "playlists"
-  | "folders";
+export type DayOfWeek = EnumValue<typeof DayOfWeek>;
+
+export const CollectionType = {
+  Unknown: "unknown",
+  Movies: "movies",
+  TvShows: "tvshows",
+  Music: "music",
+  MusicVideos: "musicvideos",
+  Trailers: "trailers",
+  HomeVideos: "homevideos",
+  BoxSets: "boxsets",
+  Books: "books",
+  Photos: "photos",
+  LiveTv: "livetv",
+  Playlists: "playlists",
+  Folders: "folders",
+} as const;
+
+export type CollectionType = EnumValue<typeof CollectionType>;
 
 export interface ChapterInfo {
   StartPositionTicks?: number;
@@ -317,131 +347,177 @@ export interface TrickplayInfoDto {
   Bandwidth?: number;
 }
 
-export type LocationType = "FileSystem" | "Remote" | "Virtual" | "Offline";
+export const LocationType = {
+  FileSystem: "FileSystem",
+  Remote: "Remote",
+  Virtual: "Virtual",
+  Offline: "Offline",
+} as const;
 
-export type MetadataField =
-  | "Cast"
-  | "Genres"
-  | "ProductionLocations"
-  | "Studios"
-  | "Tags"
-  | "Name"
-  | "Overview"
-  | "Runtime"
-  | "OfficialRating";
+export type LocationType = EnumValue<typeof LocationType>;
 
-export type ImageOrientation =
-  | "TopLeft"
-  | "TopRight"
-  | "BottomRight"
-  | "BottomLeft"
-  | "LeftTop"
-  | "RightTop"
-  | "RightBottom"
-  | "LeftBottom";
+export const MetadataField = {
+  Cast: "Cast",
+  Genres: "Genres",
+  ProductionLocations: "ProductionLocations",
+  Studios: "Studios",
+  Tags: "Tags",
+  Name: "Name",
+  Overview: "Overview",
+  Runtime: "Runtime",
+  OfficialRating: "OfficialRating",
+} as const;
 
-export type ChannelType = "TV" | "Radio";
+export type MetadataField = EnumValue<typeof MetadataField>;
 
-export type ProgramAudio =
-  "Mono" | "Stereo" | "Dolby" | "DolbyDigital" | "Thx" | "Atmos";
+export const ImageOrientation = {
+  TopLeft: "TopLeft",
+  TopRight: "TopRight",
+  BottomRight: "BottomRight",
+  BottomLeft: "BottomLeft",
+  LeftTop: "LeftTop",
+  RightTop: "RightTop",
+  RightBottom: "RightBottom",
+  LeftBottom: "LeftBottom",
+} as const;
 
-export type SortOrder = "Ascending" | "Descending";
+export type ImageOrientation = EnumValue<typeof ImageOrientation>;
 
-export type ItemFields =
-  | "AirTime"
-  | "CanDelete"
-  | "CanDownload"
-  | "ChannelInfo"
-  | "Chapters"
-  | "Trickplay"
-  | "ChildCount"
-  | "CumulativeRunTimeTicks"
-  | "CustomRating"
-  | "DateCreated"
-  | "DateLastMediaAdded"
-  | "DisplayPreferencesId"
-  | "Etag"
-  | "ExternalUrls"
-  | "Genres"
-  | "ItemCounts"
-  | "MediaSourceCount"
-  | "MediaSources"
-  | "OriginalTitle"
-  | "Overview"
-  | "ParentId"
-  | "Path"
-  | "People"
-  | "PlayAccess"
-  | "ProductionLocations"
-  | "ProviderIds"
-  | "PrimaryImageAspectRatio"
-  | "RecursiveItemCount"
-  | "Settings"
-  | "SeriesStudio"
-  | "SortName"
-  | "SpecialEpisodeNumbers"
-  | "Studios"
-  | "Taglines"
-  | "Tags"
-  | "RemoteTrailers"
-  | "MediaStreams"
-  | "SeasonUserData"
-  | "DateLastRefreshed"
-  | "DateLastSaved"
-  | "RefreshState"
-  | "ChannelImage"
-  | "EnableMediaSourceDisplay"
-  | "Width"
-  | "Height"
-  | "ExtraIds"
-  | "LocalTrailerCount"
-  | "IsHD"
-  | "SpecialFeatureCount";
+export const ChannelType = {
+  TV: "TV",
+  Radio: "Radio",
+} as const;
 
-export type ItemFilter =
-  | "IsFolder"
-  | "IsNotFolder"
-  | "IsUnplayed"
-  | "IsPlayed"
-  | "IsFavorite"
-  | "IsResumable"
-  | "Likes"
-  | "Dislikes"
-  | "IsFavoriteOrLikes";
+export type ChannelType = EnumValue<typeof ChannelType>;
 
-export type ItemSortBy =
-  | "Default"
-  | "AiredEpisodeOrder"
-  | "Album"
-  | "AlbumArtist"
-  | "Artist"
-  | "DateCreated"
-  | "OfficialRating"
-  | "DatePlayed"
-  | "PremiereDate"
-  | "StartDate"
-  | "SortName"
-  | "Name"
-  | "Random"
-  | "Runtime"
-  | "CommunityRating"
-  | "ProductionYear"
-  | "PlayCount"
-  | "CriticRating"
-  | "IsFolder"
-  | "IsUnplayed"
-  | "IsPlayed"
-  | "SeriesSortName"
-  | "VideoBitRate"
-  | "AirTime"
-  | "Studio"
-  | "IsFavoriteOrLiked"
-  | "DateLastContentAdded"
-  | "SeriesDatePlayed"
-  | "ParentIndexNumber"
-  | "IndexNumber";
+export const ProgramAudio = {
+  Mono: "Mono",
+  Stereo: "Stereo",
+  Dolby: "Dolby",
+  DolbyDigital: "DolbyDigital",
+  Thx: "Thx",
+  Atmos: "Atmos",
+} as const;
 
-export type SeriesStatus = "Continuing" | "Ended" | "Unreleased";
+export type ProgramAudio = EnumValue<typeof ProgramAudio>;
+
+export const SortOrder = {
+  Ascending: "Ascending",
+  Descending: "Descending",
+} as const;
+
+export type SortOrder = EnumValue<typeof SortOrder>;
+
+export const ItemFields = {
+  AirTime: "AirTime",
+  CanDelete: "CanDelete",
+  CanDownload: "CanDownload",
+  ChannelInfo: "ChannelInfo",
+  Chapters: "Chapters",
+  Trickplay: "Trickplay",
+  ChildCount: "ChildCount",
+  CumulativeRunTimeTicks: "CumulativeRunTimeTicks",
+  CustomRating: "CustomRating",
+  DateCreated: "DateCreated",
+  DateLastMediaAdded: "DateLastMediaAdded",
+  DisplayPreferencesId: "DisplayPreferencesId",
+  Etag: "Etag",
+  ExternalUrls: "ExternalUrls",
+  Genres: "Genres",
+  ItemCounts: "ItemCounts",
+  MediaSourceCount: "MediaSourceCount",
+  MediaSources: "MediaSources",
+  OriginalTitle: "OriginalTitle",
+  Overview: "Overview",
+  ParentId: "ParentId",
+  Path: "Path",
+  People: "People",
+  PlayAccess: "PlayAccess",
+  ProductionLocations: "ProductionLocations",
+  ProviderIds: "ProviderIds",
+  PrimaryImageAspectRatio: "PrimaryImageAspectRatio",
+  RecursiveItemCount: "RecursiveItemCount",
+  Settings: "Settings",
+  SeriesStudio: "SeriesStudio",
+  SortName: "SortName",
+  SpecialEpisodeNumbers: "SpecialEpisodeNumbers",
+  Studios: "Studios",
+  Taglines: "Taglines",
+  Tags: "Tags",
+  RemoteTrailers: "RemoteTrailers",
+  MediaStreams: "MediaStreams",
+  SeasonUserData: "SeasonUserData",
+  DateLastRefreshed: "DateLastRefreshed",
+  DateLastSaved: "DateLastSaved",
+  RefreshState: "RefreshState",
+  ChannelImage: "ChannelImage",
+  EnableMediaSourceDisplay: "EnableMediaSourceDisplay",
+  Width: "Width",
+  Height: "Height",
+  ExtraIds: "ExtraIds",
+  LocalTrailerCount: "LocalTrailerCount",
+  IsHD: "IsHD",
+  SpecialFeatureCount: "SpecialFeatureCount",
+} as const;
+
+export type ItemFields = EnumValue<typeof ItemFields>;
+
+export const ItemFilter = {
+  IsFolder: "IsFolder",
+  IsNotFolder: "IsNotFolder",
+  IsUnplayed: "IsUnplayed",
+  IsPlayed: "IsPlayed",
+  IsFavorite: "IsFavorite",
+  IsResumable: "IsResumable",
+  Likes: "Likes",
+  Dislikes: "Dislikes",
+  IsFavoriteOrLikes: "IsFavoriteOrLikes",
+} as const;
+
+export type ItemFilter = EnumValue<typeof ItemFilter>;
+
+export const ItemSortBy = {
+  Default: "Default",
+  AiredEpisodeOrder: "AiredEpisodeOrder",
+  Album: "Album",
+  AlbumArtist: "AlbumArtist",
+  Artist: "Artist",
+  DateCreated: "DateCreated",
+  OfficialRating: "OfficialRating",
+  DatePlayed: "DatePlayed",
+  PremiereDate: "PremiereDate",
+  StartDate: "StartDate",
+  SortName: "SortName",
+  Name: "Name",
+  Random: "Random",
+  Runtime: "Runtime",
+  CommunityRating: "CommunityRating",
+  ProductionYear: "ProductionYear",
+  PlayCount: "PlayCount",
+  CriticRating: "CriticRating",
+  IsFolder: "IsFolder",
+  IsUnplayed: "IsUnplayed",
+  IsPlayed: "IsPlayed",
+  SeriesSortName: "SeriesSortName",
+  VideoBitRate: "VideoBitRate",
+  AirTime: "AirTime",
+  Studio: "Studio",
+  IsFavoriteOrLiked: "IsFavoriteOrLiked",
+  DateLastContentAdded: "DateLastContentAdded",
+  SeriesDatePlayed: "SeriesDatePlayed",
+  ParentIndexNumber: "ParentIndexNumber",
+  IndexNumber: "IndexNumber",
+} as const;
+
+export type ItemSortBy = EnumValue<typeof ItemSortBy>;
+
+export const SeriesStatus = {
+  Continuing: "Continuing",
+  Ended: "Ended",
+  Unreleased: "Unreleased",
+} as const;
+
+export type SeriesStatus = EnumValue<typeof SeriesStatus>;
 
 export interface GetItemsParameters {
   userId?: string;

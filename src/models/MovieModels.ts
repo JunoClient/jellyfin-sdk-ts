@@ -1,3 +1,5 @@
+import type { EnumValue } from "./Shared";
+
 import type { BaseItemDto } from "./ItemsModels";
 
 export interface RecommendationDto {
@@ -7,10 +9,13 @@ export interface RecommendationDto {
   CategoryId?: string;
 }
 
-export type RecommendationType =
-  | "SimilarToRecentlyPlayed"
-  | "SimilarToLikedItem"
-  | "HasDirectorFromRecentlyPlayed"
-  | "HasActorFromRecentlyPlayed"
-  | "HasLikedDirector"
-  | "HasLikedActor";
+export const RecommendationType = {
+  SimilarToRecentlyPlayed: "SimilarToRecentlyPlayed",
+  SimilarToLikedItem: "SimilarToLikedItem",
+  HasDirectorFromRecentlyPlayed: "HasDirectorFromRecentlyPlayed",
+  HasActorFromRecentlyPlayed: "HasActorFromRecentlyPlayed",
+  HasLikedDirector: "HasLikedDirector",
+  HasLikedActor: "HasLikedActor",
+} as const;
+
+export type RecommendationType = EnumValue<typeof RecommendationType>;
