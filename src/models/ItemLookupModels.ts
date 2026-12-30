@@ -3,7 +3,6 @@ import type {
   CultureDto,
   ParentalRating,
 } from "./LocalizationModels";
-import type { NameValuePair } from "./SystemModels";
 
 export interface AlbumInfo {
   Name?: string | null;
@@ -97,22 +96,7 @@ export interface BoxSetInfoRemoteSearchQuery {
 export interface ExternalIdInfo {
   Name?: string;
   Key?: string;
-  Type?:
-    | "Album"
-    | "AlbumArtist"
-    | "Artist"
-    | "BoxSet"
-    | "Episode"
-    | "Movie"
-    | "OtherArtist"
-    | "Person"
-    | "ReleaseGroup"
-    | "Season"
-    | "Series"
-    | "Track"
-    | "Book"
-    | "Recording"
-    | null;
+  Type?: ExternalIdMediaType | null;
 }
 
 export type ExternalIdMediaType =
@@ -130,29 +114,6 @@ export type ExternalIdMediaType =
   | "Track"
   | "Book"
   | "Recording";
-
-export interface MetadataEditorInfo {
-  ParentalRatingOptions?: Array<ParentalRating>;
-  Countries?: Array<CountryInfo>;
-  Cultures?: Array<CultureDto>;
-  ExternalIdInfos?: Array<ExternalIdInfo>;
-  ContentType?:
-    | "unknown"
-    | "movies"
-    | "tvshows"
-    | "music"
-    | "musicvideos"
-    | "trailers"
-    | "homevideos"
-    | "boxsets"
-    | "books"
-    | "photos"
-    | "livetv"
-    | "playlists"
-    | "folders"
-    | null;
-  ContentTypeOptions?: Array<NameValuePair>;
-}
 
 export interface MovieInfo {
   Name?: string | null;

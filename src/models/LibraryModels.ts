@@ -1,47 +1,49 @@
+import type { ItemsResponse } from "./Shared";
+
 import type { ImageType } from "./ImageModels";
-import type { ItemFields } from "./ItemsModels";
+import type { BaseItemDto, ItemFields } from "./ItemsModels";
 import type { ImageOption } from "./LibraryStructureModels";
 
 export interface ItemCounts {
-  MovieCount: number;
-  SeriesCount: number;
-  EpisodeCount: number;
-  ArtistCount: number;
-  ProgramCount: number;
-  TrailerCount: number;
-  SongCount: number;
-  AlbumCount: number;
-  MusicVideoCount: number;
-  BoxSetCount: number;
-  BookCount: number;
-  ItemCount: number;
+  MovieCount?: number;
+  SeriesCount?: number;
+  EpisodeCount?: number;
+  ArtistCount?: number;
+  ProgramCount?: number;
+  TrailerCount?: number;
+  SongCount?: number;
+  AlbumCount?: number;
+  MusicVideoCount?: number;
+  BoxSetCount?: number;
+  BookCount?: number;
+  ItemCount?: number;
 }
 
 export interface LibraryOptionInfoDto {
   Name?: string | null;
-  DefaultEnabled: boolean;
+  DefaultEnabled?: boolean;
 }
 
 export interface LibraryOptionsResultDto {
-  MetadataSavers: LibraryOptionInfoDto[];
-  MetadataReaders: LibraryOptionInfoDto[];
-  SubtitleFetchers: LibraryOptionInfoDto[];
-  LyricFetchers: LibraryOptionInfoDto[];
-  MediaSegmentProviders: LibraryOptionInfoDto[];
-  TypeOptions: LibraryTypeOptionsDto[];
+  MetadataSavers?: LibraryOptionInfoDto[];
+  MetadataReaders?: LibraryOptionInfoDto[];
+  SubtitleFetchers?: LibraryOptionInfoDto[];
+  LyricFetchers?: LibraryOptionInfoDto[];
+  MediaSegmentProviders?: LibraryOptionInfoDto[];
+  TypeOptions?: LibraryTypeOptionsDto[];
 }
 
 export interface LibraryTypeOptionsDto {
   Type?: string | null;
-  MetadataFetchers: LibraryOptionInfoDto[];
-  ImageFetchers: LibraryOptionInfoDto[];
-  SimilarItemProviders: LibraryOptionInfoDto[];
-  SupportedImageTypes: ImageType[];
-  DefaultImageOptions: ImageOption[];
+  MetadataFetchers?: LibraryOptionInfoDto[];
+  ImageFetchers?: LibraryOptionInfoDto[];
+  SimilarItemProviders?: LibraryOptionInfoDto[];
+  SupportedImageTypes?: ImageType[];
+  DefaultImageOptions?: ImageOption[];
 }
 
 export interface MediaUpdateInfoDto {
-  Updates: MediaUpdateInfoPathDto[];
+  Updates?: MediaUpdateInfoPathDto[];
 }
 
 export interface MediaUpdateInfoPathDto {
@@ -57,4 +59,14 @@ export interface GetSimilarItemsParameters {
   userId?: string;
   limit?: number;
   fields?: ItemFields[];
+}
+
+export interface AllThemeMediaResult {
+  ThemeVideosResult?: ThemeMediaResult | null;
+  ThemeSongsResult?: ThemeMediaResult | null;
+  SoundtrackSongsResult?: ThemeMediaResult | null;
+}
+
+export interface ThemeMediaResult extends ItemsResponse<BaseItemDto> {
+  OwnerId?: string;
 }
