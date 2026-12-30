@@ -21,6 +21,7 @@ export const GroupQueueMode = {
 } as const;
 
 export type GroupQueueMode = EnumValue<typeof GroupQueueMode>;
+
 export const GroupRepeatMode = {
   RepeatOne: "RepeatOne",
   RepeatAll: "RepeatAll",
@@ -28,12 +29,14 @@ export const GroupRepeatMode = {
 } as const;
 
 export type GroupRepeatMode = EnumValue<typeof GroupRepeatMode>;
+
 export const GroupShuffleMode = {
   Sorted: "Sorted",
   Shuffle: "Shuffle",
 } as const;
 
 export type GroupShuffleMode = EnumValue<typeof GroupShuffleMode>;
+
 export const GroupStateType = {
   Idle: "Idle",
   Waiting: "Waiting",
