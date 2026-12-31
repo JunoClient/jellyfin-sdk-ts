@@ -19,10 +19,9 @@ export class ImageApi extends BaseApi {
    *                          image.
    */
   public getUserImage(userId: string, parameters?: GetUserImageParameters) {
-    const { tag, format } = parameters ?? {};
     return new RequestBuilder<Blob>(this.configuration)
       .withEndpoint("/UserImage")
-      .withParameters({ userId, tag, format })
+      .withParameters({ ...parameters, userId })
       .build();
   }
 
