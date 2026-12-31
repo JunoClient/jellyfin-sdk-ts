@@ -3,22 +3,26 @@
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
 
-import type { ImageRequestParameters, ImageType } from "../models";
+import type {
+  GetUserImageParameters,
+  ImageRequestParameters,
+  ImageType,
+} from "../models";
 
 export class ImageApi extends BaseApi {
   /**
    * Fetch a user's primary image.
    *
    * @param userId      - The ID of the user.
-   * @param parameters  - Optional scaling and formatting parameters (e.g.,
-   *                    width, height, quality).
+   * @param parameters  - Optional cache tag and output image format.
    * @returns {Promise<Blob>} A promise that resolves to the user's profile
    *                          image.
    */
-  public getUserImage(userId: string, parameters?: ImageRequestParameters) {
+  public getUserImage(userId: string, parameters?: GetUserImageParameters) {
+    const { tag, format } = parameters ?? {};
     return new RequestBuilder<Blob>(this.configuration)
-      .withEndpoint(`/Users/${userId}/Images/Primary`)
-      .withParameters(parameters)
+      .withEndpoint("/UserImage")
+      .withParameters({ userId, tag, format })
       .build();
   }
 

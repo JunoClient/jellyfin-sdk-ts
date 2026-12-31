@@ -3,17 +3,17 @@
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
 
-import type { AuthenticationInfo } from "../models";
+import type { AuthenticationInfo, AuthenticationResult } from "../models";
 import type { ItemsResponse } from "../models/Shared";
 
-export class AuthApi extends BaseApi {
+export class AuthenticationApi extends BaseApi {
   /**
    * Gets all API keys registered with the server.
    *
    * @returns {Promise<ItemsResponse<AuthenticationInfo>>}
    * A paginated list of authentication information for the registered API keys.
    */
-  public getAllKeys() {
+  public getKeys() {
     return new RequestBuilder<ItemsResponse<AuthenticationInfo>>(
       this.configuration,
     )
@@ -28,7 +28,7 @@ export class AuthApi extends BaseApi {
    * @returns {Promise<void>} A promise that resolves when the API key is
    *                          created.
    */
-  public createNewKey(app: string) {
+  public createKey(app: string) {
     return new RequestBuilder<void>(this.configuration)
       .withMethod("POST")
       .withEndpoint("/Auth/Keys")
@@ -43,10 +43,32 @@ export class AuthApi extends BaseApi {
    * @returns {Promise<void>} A promise that resolves when the API key is
    *                          deleted.
    */
-  public deleteKey(key: string) {
+  public revokeKey(key: string) {
     return new RequestBuilder<void>(this.configuration)
       .withMethod("DELETE")
       .withEndpoint(`/Auth/Keys/${key}`)
+      .build();
+  }
+
+  /**
+   * Authenticates a user by username and password.
+   *
+   * This is the primary login method. On success, it returns an
+   * `AuthenticationResult` which includes the `AccessToken`. This token must be
+   * used in the `Authorization` header for all future API calls.
+   *
+   * @param username
+   * - The username of the user.
+   * @param password
+   * - The password of the user.
+   * @returns {Promise<AuthenticationResult>}
+   * The authentication result containing the user profile and session token.
+   */
+  public authenticateUserByName(username: string, password: string) {
+    return new RequestBuilder<AuthenticationResult>(this.configuration)
+      .withMethod("POST")
+      .withEndpoint("/Users/AuthenticateByName")
+      .withBody({ Username: username, Pw: password })
       .build();
   }
 }

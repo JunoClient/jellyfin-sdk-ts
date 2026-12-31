@@ -1,4 +1,4 @@
-import { AuthApi } from "./api/AuthApi";
+import { AuthenticationApi } from "./api/AuthenticationApi";
 import { BackupApi } from "./api/BackupApi";
 import { BrandingApi } from "./api/BrandingApi";
 import { DevicesApi } from "./api/DevicesApi";
@@ -9,10 +9,9 @@ import { LibraryApi } from "./api/LibraryApi";
 import { LibraryStructureApi } from "./api/LibraryStructureApi";
 import { LocalizationApi } from "./api/LocalizationApi";
 import { MediaInfoApi } from "./api/MediaInfoApi";
-import { PlaystateApi } from "./api/PlaystateApi";
 import { SessionApi } from "./api/SessionApi";
+import { ShowsApi } from "./api/ShowsApi";
 import { SystemApi } from "./api/SystemApi";
-import { TVShowsApi } from "./api/TVShowsApi";
 import { UserApi } from "./api/UserApi";
 import { UserDataApi } from "./api/UserDataApi";
 
@@ -49,8 +48,8 @@ export class JellyfinClient {
     this.accessToken = accessToken ?? "";
   }
 
-  get Auth() {
-    return new AuthApi(this.configuration);
+  get Authentication() {
+    return new AuthenticationApi(this.configuration);
   }
 
   get Backup() {
@@ -93,10 +92,6 @@ export class JellyfinClient {
     return new MediaInfoApi(this.configuration);
   }
 
-  get Playstate() {
-    return new PlaystateApi(this.configuration);
-  }
-
   get Session() {
     return new SessionApi(this.configuration);
   }
@@ -105,8 +100,8 @@ export class JellyfinClient {
     return new SystemApi(this.configuration);
   }
 
-  get TVShows() {
-    return new TVShowsApi(this.configuration);
+  get Shows() {
+    return new ShowsApi(this.configuration);
   }
 
   get User() {
@@ -186,10 +181,12 @@ export class JellyfinClient {
    * The server's authentication response.
    */
   authenticateUserByName(username: string, password: string) {
-    return this.User.authenticateByName(username, password).then((res) => {
-      this.accessToken = res?.AccessToken ?? "";
-      return res;
-    });
+    return this.Authentication.authenticateUserByName(username, password).then(
+      (res) => {
+        this.accessToken = res?.AccessToken ?? "";
+        return res;
+      },
+    );
   }
 
   /**

@@ -60,13 +60,6 @@ export const MetadataRefreshMode = {
 
 export type MetadataRefreshMode = EnumValue<typeof MetadataRefreshMode>;
 
-export interface GetSimilarItemsParameters {
-  excludeArtistIds?: string[];
-  userId?: string;
-  limit?: number;
-  fields?: ItemFields[];
-}
-
 export interface AllThemeMediaResult {
   ThemeVideosResult: ThemeMediaResult;
   ThemeSongsResult: ThemeMediaResult;

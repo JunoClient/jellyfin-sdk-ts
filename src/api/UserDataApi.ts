@@ -16,7 +16,7 @@ export class UserDataApi extends BaseApi {
    * @param datePlayed  - Optional. The date and time the item was played.
    * @returns {Promise<UserItemDataDto>} The updated user data for the item.
    */
-  public markAsPlayed(itemId: string, userId?: string, datePlayed?: Date) {
+  public markPlayedItem(itemId: string, userId?: string, datePlayed?: Date) {
     return new RequestBuilder<UserItemDataDto>(this.configuration)
       .withMethod("POST")
       .withEndpoint(`/UserPlayedItems/${itemId}`)
@@ -32,7 +32,7 @@ export class UserDataApi extends BaseApi {
    *                updated.
    * @returns {Promise<UserItemDataDto>} The updated user data for the item.
    */
-  public markAsUnplayed(itemId: string, userId?: string) {
+  public markUnplayedItem(itemId: string, userId?: string) {
     return new RequestBuilder<UserItemDataDto>(this.configuration)
       .withMethod("DELETE")
       .withEndpoint(`/UserPlayedItems/${itemId}`)
@@ -48,7 +48,7 @@ export class UserDataApi extends BaseApi {
    * @param userId  - Optional. The user whose favourites should be updated.
    * @returns {Promise<UserItemDataDto>} The updated user data for the item.
    */
-  public markAsFavourite(itemId: string, userId?: string) {
+  public markFavoriteItem(itemId: string, userId?: string) {
     return new RequestBuilder<UserItemDataDto>(this.configuration)
       .withMethod("POST")
       .withEndpoint(`/UserFavoriteItems/${itemId}`)
@@ -63,7 +63,7 @@ export class UserDataApi extends BaseApi {
    * @param userId  - Optional. The user whose favourites should be updated.
    * @returns {Promise<UserItemDataDto>} The updated user data for the item.
    */
-  public unmarkAsFavourite(itemId: string, userId?: string) {
+  public unmarkFavoriteItem(itemId: string, userId?: string) {
     return new RequestBuilder<UserItemDataDto>(this.configuration)
       .withMethod("DELETE")
       .withEndpoint(`/UserFavoriteItems/${itemId}`)

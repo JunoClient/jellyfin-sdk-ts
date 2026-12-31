@@ -13,7 +13,7 @@ export class BrandingApi extends BaseApi {
    * @returns {Promise<BrandingOptionsDto>}
    * A promise that resolves to the branding configuration.
    */
-  public getBrandingConfiguration() {
+  public getBrandingOptions() {
     return new RequestBuilder<BrandingOptionsDto>(this.configuration)
       .withEndpoint("/Branding/Configuration")
       .build();
@@ -26,7 +26,9 @@ export class BrandingApi extends BaseApi {
    * @returns {Promise<void>} A promise that resolves when the branding
    *                          configuration is updated.
    */
-  public setBrandingConfiguration(brandingConfiguration: BrandingOptionsDto) {
+  public updateBrandingConfiguration(
+    brandingConfiguration: BrandingOptionsDto,
+  ) {
     return new RequestBuilder<void>(this.configuration)
       .withMethod("POST")
       .withEndpoint("/System/Configuration/Branding")

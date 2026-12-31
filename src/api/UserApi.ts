@@ -3,12 +3,7 @@
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
 
-import type {
-  AuthenticationResult,
-  UpdateUserParameters,
-  UserDto,
-  UserPolicy,
-} from "../models";
+import type { UpdateUserParameters, UserDto, UserPolicy } from "../models";
 
 type UsersRequestType = {
   isHidden?: boolean;
@@ -16,28 +11,6 @@ type UsersRequestType = {
 };
 
 export class UserApi extends BaseApi {
-  /**
-   * Authenticates a user by username and password.
-   *
-   * This is the primary login method. On success, it returns an
-   * `AuthenticationResult` which includes the `AccessToken`. This token must be
-   * used in the `Authorization` header for all future API calls.
-   *
-   * @param username
-   * - The username of the user.
-   * @param password
-   * - The password of the user.
-   * @returns {Promise<AuthenticationResult>}
-   * The authentication result containing the user profile and session token.
-   */
-  public authenticateByName(username: string, password: string) {
-    return new RequestBuilder<AuthenticationResult>(this.configuration)
-      .withMethod("POST")
-      .withEndpoint("/Users/AuthenticateByName")
-      .withBody({ Username: username, Pw: password })
-      .build();
-  }
-
   /**
    * Retrieves a list of all users based on optional filter criteria.
    *
@@ -60,7 +33,7 @@ export class UserApi extends BaseApi {
    * @param id  The unique id of the user to retrieve.
    * @returns {Promise<UserDto>} A promise that resolves to the user data.
    */
-  public getUser(id: string) {
+  public getUserById(id: string) {
     return new RequestBuilder<UserDto>(this.configuration)
       .withEndpoint(`/Users/${id}`)
       .build();
@@ -74,7 +47,7 @@ export class UserApi extends BaseApi {
    * @returns {Promise<UserDto>} A promise that resolves to the newly created
    *                             user.
    */
-  public createUser(username: string, password?: string) {
+  public createUserByName(username: string, password?: string) {
     return new RequestBuilder<UserDto>(this.configuration)
       .withMethod("POST")
       .withEndpoint("/Users/New")

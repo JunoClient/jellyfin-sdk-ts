@@ -14,7 +14,7 @@ export class BackupApi extends BaseApi {
    * @returns {Promise<BackupManifestDto[]>}
    * A promise that resolves to the available backup manifests.
    */
-  public getAllBackups() {
+  public listBackups() {
     return new RequestBuilder<BackupManifestDto[]>(this.configuration)
       .withEndpoint("/Backup")
       .build();
