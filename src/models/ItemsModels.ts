@@ -627,3 +627,10 @@ export interface GetLatestMediaParameters {
 export interface GetRootFolderParameters {
   userId?: string;
 }
+
+export interface GetSimilarItemsParameters {
+  excludeArtistIds?: string[];
+  userId?: string;
+  limit?: number;
+  fields?: ItemFields[];
+}

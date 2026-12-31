@@ -51,7 +51,7 @@ export class SystemApi extends BaseApi {
    * @returns {Promise<SystemStorageDto>} A promise that resolves to the
    *                                      system storage information.
    */
-  public getStorageInformation() {
+  public getSystemStorage() {
     return new RequestBuilder<SystemStorageDto>(this.configuration)
       .withEndpoint("/System/Info/Storage")
       .build();
@@ -65,7 +65,7 @@ export class SystemApi extends BaseApi {
    * @returns {Promise<void>} A promise that resolves when the restart command
    *                          is accepted.
    */
-  public restartServer() {
+  public restartApplication() {
     return new RequestBuilder<void>(this.configuration)
       .withMethod("POST")
       .withEndpoint("/System/Restart")
@@ -80,7 +80,7 @@ export class SystemApi extends BaseApi {
    * @returns {Promise<void>} A promise that resolves when the shutdown
    *                          command is accepted.
    */
-  public shutdownServer() {
+  public shutdownApplication() {
     return new RequestBuilder<void>(this.configuration)
       .withMethod("POST")
       .withEndpoint("/System/Shutdown")
@@ -125,7 +125,7 @@ export class SystemApi extends BaseApi {
    * @returns {Promise<ServerConfiguration>}
    * A promise that resolves to the server configuration.
    */
-  public getApplicationConfiguration() {
+  public getConfiguration() {
     return new RequestBuilder<ServerConfiguration>(this.configuration)
       .withEndpoint("/System/Configuration")
       .build();
@@ -141,9 +141,7 @@ export class SystemApi extends BaseApi {
    * @returns {Promise<void>}
    * A promise that resolves when the configuration is saved.
    */
-  public setApplicationConfiguration(
-    updatedConfiguration: ServerConfiguration,
-  ) {
+  public updateConfiguration(updatedConfiguration: ServerConfiguration) {
     return new RequestBuilder<void>(this.configuration)
       .withMethod("POST")
       .withEndpoint("/System/Configuration")
@@ -178,7 +176,7 @@ export class SystemApi extends BaseApi {
    *                          is saved.
    * @template T  The shape of the named configuration.
    */
-  public setNamedConfiguration<T extends object>(key: string, value: T) {
+  public updateNamedConfiguration<T extends object>(key: string, value: T) {
     return new RequestBuilder<void>(this.configuration)
       .withMethod("POST")
       .withEndpoint(`/System/Configuration/${key}`)

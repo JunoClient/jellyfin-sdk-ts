@@ -1,4 +1,4 @@
-// NOTE: TVShowsApi is incomplete
+// NOTE: ShowsApi is incomplete
 
 import { BaseApi } from "./BaseApi";
 import { RequestBuilder } from "../RequestBuilder";
@@ -12,7 +12,7 @@ import type {
 } from "../models";
 import type { ItemsResponse } from "../models/Shared";
 
-export class TVShowsApi extends BaseApi {
+export class ShowsApi extends BaseApi {
   /**
    * Gets all episodes for a specific series.
    *
@@ -70,7 +70,7 @@ export class TVShowsApi extends BaseApi {
    * @returns {Promise<ItemsResponse<BaseItemDto>>}
    * A list of upcoming episodes.
    */
-  public getUpcoming(parameters?: GetUpcomingEpisodesParameters) {
+  public getUpcomingEpisodes(parameters?: GetUpcomingEpisodesParameters) {
     return new RequestBuilder<ItemsResponse<BaseItemDto>>(this.configuration)
       .withEndpoint(`/Shows/Upcoming`)
       .withParameters(parameters ?? {})

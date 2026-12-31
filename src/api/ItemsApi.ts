@@ -8,6 +8,7 @@ import type {
   GetItemsParameters,
   GetLatestMediaParameters,
   GetRootFolderParameters,
+  GetSimilarItemsParameters,
 } from "../models";
 import type { ItemsResponse } from "../models/Shared";
 
@@ -48,6 +49,30 @@ export class ItemsApi extends BaseApi {
   }
 
   /**
+   * Gets items similar to a specific library item.
+   *
+   * Use this to retrieve recommendations based on a specific movie, series, or
+   * artist. The similarity is determined by the server's internal ranking logic
+   * (genres, directors, etc.).
+   *
+   * @param itemId
+   * - The unique ID of the item to find similarities for.
+   * @param parameters
+   * - Optional constraints like Limit, Fields, and UserId.
+   * @returns {Promise<ItemsResponse<BaseItemDto>>}
+   * A list of similar items.
+   */
+  public getSimilarItems(
+    itemId: string,
+    parameters: GetSimilarItemsParameters,
+  ) {
+    return new RequestBuilder<ItemsResponse<BaseItemDto>>(this.configuration)
+      .withEndpoint(`/Items/${itemId}/Similar`)
+      .withParameters(parameters)
+      .build();
+  }
+
+  /**
    * Gets "Intros" (e.g., pre-roll videos or Cinema Mode clips) for an item.
    *
    * @param itemId
@@ -57,7 +82,7 @@ export class ItemsApi extends BaseApi {
    * @returns {Promise<ItemsResponse<BaseItemDto>>}
    * A list of intro clips.
    */
-  public getItemIntros(itemId: string, userId?: string) {
+  public getIntros(itemId: string, userId?: string) {
     let parameters = userId === undefined ? { itemId } : { userId, itemId };
 
     return new RequestBuilder<ItemsResponse<BaseItemDto>>(this.configuration)
@@ -73,7 +98,7 @@ export class ItemsApi extends BaseApi {
    * @param userId  - Optional. The user ID for permission checks.
    * @returns {Promise<BaseItemDto[]>} A list of trailer items.
    */
-  public getItemLocalTrailers(itemId: string, userId?: string) {
+  public getLocalTrailers(itemId: string, userId?: string) {
     let parameters = userId === undefined ? { itemId } : { userId, itemId };
 
     return new RequestBuilder<BaseItemDto[]>(this.configuration)
@@ -89,7 +114,7 @@ export class ItemsApi extends BaseApi {
    * @param userId  - Optional. The user ID for permission checks.
    * @returns {Promise<BaseItemDto[]>} A list of special feature items.
    */
-  public getItemSpecialFeatures(itemId: string, userId?: string) {
+  public getSpecialFeatures(itemId: string, userId?: string) {
     let parameters = userId === undefined ? { itemId } : { userId, itemId };
 
     return new RequestBuilder<BaseItemDto[]>(this.configuration)
@@ -121,7 +146,7 @@ export class ItemsApi extends BaseApi {
    * @param parameters  - Includes the required UserId.
    * @returns {Promise<BaseItemDto>} The root folder object.
    */
-  public getItemRoot(parameters: GetRootFolderParameters) {
+  public getRootFolder(parameters: GetRootFolderParameters) {
     return new RequestBuilder<BaseItemDto>(this.configuration)
       .withEndpoint(`/Items/Root`)
       .withParameters(parameters)
